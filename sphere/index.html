@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow,noarchive"><title>Sphere · Paul Hanna</title>
+<style>*{box-sizing:border-box}body{margin:0;padding:clamp(22px,6vw,90px);font:16px/1.5 "Helvetica Neue",Arial,sans-serif;color:#151515;background:#fff}main{max-width:540px;margin:12vh auto}header{border-top:1px solid;padding-top:12px;font-size:14px}h1{font-size:clamp(64px,12vw,104px);letter-spacing:-.06em;line-height:1;margin:32px 0}label{display:block;margin-bottom:6px}input,button{font:inherit;min-height:46px;padding:8px 12px;border:1px solid #333;border-radius:0}form div{display:flex;gap:8px}input{min-width:0;flex:1}button{background:#171717;color:white;cursor:pointer}p{font-size:14px}</style></head>
+<body><main><header>Paul Hanna · Director’s treatment</header><h1>Sphere</h1><form><label for="pass">Password</label><div><input required type="password" id="pass" autocomplete="current-password"><button>Open</button></div><p role="status" aria-live="polite"></p></form></main>
+<script>
+const form=document.querySelector('form'), input=document.querySelector('input'), button=document.querySelector('button'), statusLine=document.querySelector('[role=status]');
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const openBox=(box,key)=>crypto.subtle.decrypt({name:'AES-GCM',iv:box.subarray(0,12)},key,box.subarray(12));
+form.addEventListener('submit',async event=>{
+ event.preventDefault(); if(button.disabled)return; button.disabled=true; statusLine.textContent='Checking password…';
+ try {
+  const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes('ISOrj5KsuYct+B8qzH2imQ=='),iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{await openBox(bytes('KkpQRAXsmcjtBqe6MLUZ7q39OlF4DezDujEPHc0DYX4ORQ=='),key)}catch{statusLine.textContent='Incorrect password.';input.select();return}
+  statusLine.textContent='Opening treatment…';
+  const res=await fetch('./treatment-022dfbdc84ae.bin');if(!res.ok)throw Error('Download failed');
+  const packed=await openBox(new Uint8Array(await res.arrayBuffer()),key);
+  const html=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  input.value='';document.open();document.write(html);document.close();
+ }catch{statusLine.textContent='Could not open the treatment. Refresh and try again in a current browser.'}
+ finally{button.disabled=false}
+});
+</script></body></html>
