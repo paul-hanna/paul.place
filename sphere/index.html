@@ -10,10 +10,10 @@ form.addEventListener('submit',async event=>{
  event.preventDefault(); if(button.disabled)return; button.disabled=true; statusLine.textContent='Checking password…';
  try {
   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);
-  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes('ISOrj5KsuYct+B8qzH2imQ=='),iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt']);
-  try{await openBox(bytes('KkpQRAXsmcjtBqe6MLUZ7q39OlF4DezDujEPHc0DYX4ORQ=='),key)}catch{statusLine.textContent='Incorrect password.';input.select();return}
+  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:bytes('QQVOYOr4v86vqsqQwQlsmg=='),iterations:600000},material,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{await openBox(bytes('EADSv4NgYH0eJmo+HTQie1fRnuMAcvlcQGllzBS4kARn9Q=='),key)}catch{statusLine.textContent='Incorrect password.';input.select();return}
   statusLine.textContent='Opening treatment…';
-  const res=await fetch('./treatment-022dfbdc84ae.bin');if(!res.ok)throw Error('Download failed');
+  const res=await fetch('/sphere/treatment-65db9a5305b1.bin');if(!res.ok)throw Error('Download failed');
   const packed=await openBox(new Uint8Array(await res.arrayBuffer()),key);
   const html=await new Response(new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
   input.value='';document.open();document.write(html);document.close();
