@@ -432,7 +432,7 @@ for (const [key, meta] of Object.entries(sectionPages)) {
   if (section.items) {
     for (const item of section.items) {
       if (item.group && item.children) {
-        nsc += `<li><strong>${esc(item.title)}</strong>\n`;
+        nsc += `<li id="${esc(item._slug)}"><strong>${esc(item.title)}</strong>\n`;
         if (item.description) nsc += `<p>${esc(item.description)}</p>\n`;
         nsc += '<ul>\n';
         for (const child of item.children) {

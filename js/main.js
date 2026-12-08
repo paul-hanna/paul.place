@@ -1568,12 +1568,18 @@ function buildWritingView() {
   if (wrBuilt) return;
   wrBuilt = true;
   bindSide(writingView, 'writing');
-  writingView.querySelector('.pane-back').addEventListener('click', () => wrShowIndex());
+  writingView.querySelector('.pane-back').addEventListener('click', () => {
+    wrShowIndex(false, sections.writing.items[wrGroupIdx]._slug);
+  });
   wrTabsEl.innerHTML = sections.writing.items.map((g, gi) =>
     `<button class="wr-tab" role="tab" data-gi="${gi}">${g.title}</button>`
   ).join('');
   wrTabsEl.querySelectorAll('.wr-tab').forEach(tab => {
-    tab.addEventListener('click', () => wrSelectGroup(parseInt(tab.dataset.gi), true));
+    tab.addEventListener('click', () => {
+      const gi = Number(tab.dataset.gi);
+      wrShowIndex(false, sections.writing.items[gi]._slug);
+      wrSelectGroup(gi, true);
+    });
   });
 }
 
@@ -1591,7 +1597,6 @@ function wrSelectGroup(gi, andShowFirst) {
     </a>`).join('');
   if (group.external) {
     wrReadEl.replaceChildren();
-    if (writingView.classList.contains('detail')) wrShowIndex(location.pathname === '/writing');
     return;
   }
   wrListEl.querySelectorAll('.wr-row').forEach(el => {
@@ -1622,8 +1627,11 @@ function wrShowChild(gi, ci, skipPush) {
   startViewTimer('detail/writing/' + item.title);
 }
 
-function wrShowIndex(skipPush) {
-  if (!skipPush) history.pushState({ section: 'writing' }, '', '/writing');
+function wrShowIndex(skipPush, groupSlug) {
+  const url = groupSlug ? '/writing/#' + groupSlug : '/writing';
+  if (!skipPush && location.pathname + location.hash !== url) {
+    history.pushState({ section: 'writing' }, '', url);
+  }
   writingView.classList.remove('detail');
   trackPageView('writing', 'Writing — Paul Hanna');
   startViewTimer('section/writing');
@@ -1637,7 +1645,7 @@ function openWritingView(skipPush, groupIdx = null, childIdx = null) {
     wrShowChild(groupIdx, childIdx, skipPush);
   } else {
     wrShowIndex(skipPush);
-    wrSelectGroup(wrGroupIdx, !filmMQ.matches);
+    wrSelectGroup(groupIdx ?? wrGroupIdx, !filmMQ.matches);
   }
 }
 
@@ -2042,6 +2050,12 @@ document.getElementById('reel-link').addEventListener('click', (e) => {
 function routeFromPath() {
   const path = window.location.pathname.replace(/^\//, '').replace(/\/$/, '');
   if (path === 'reel') { openReel(true); return true; }
+  if (path === 'writing') {
+    const groupSlug = window.location.hash.slice(1);
+    const groupIdx = sections.writing.items.findIndex(group => group._slug === groupSlug);
+    openWritingView(true, groupIdx < 0 ? 0 : groupIdx);
+    return true;
+  }
   if (path && slugMap[path]) {
     const entry = slugMap[path];
     if (entry.childIdx !== undefined) {
