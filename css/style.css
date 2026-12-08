@@ -816,6 +816,12 @@ canvas { display: block; }
 }
 .wr-tab:hover { color: var(--ink); }
 .wr-tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+.wr-group-description {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.5;
+}
 .wr-list { display: flex; flex-direction: column; }
 .wr-row {
   display: flex;

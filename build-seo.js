@@ -219,8 +219,9 @@ function itemListLd(sectionKey, section) {
     for (const item of section.items) {
       if (item.group && item.children) {
         for (const child of item.children) {
-          if (child._slug) {
-            items.push({ "@type": "ListItem", "position": position++, "url": DOMAIN + '/' + child._slug, "name": child.title });
+          const url = item.external ? child.link : child._slug && DOMAIN + '/' + child._slug;
+          if (url) {
+            items.push({ "@type": "ListItem", "position": position++, "url": url, "name": child.title });
           }
         }
       } else if (item._slug) {
@@ -431,10 +432,12 @@ for (const [key, meta] of Object.entries(sectionPages)) {
   if (section.items) {
     for (const item of section.items) {
       if (item.group && item.children) {
-        nsc += `<li><strong>${esc(item.title)}</strong>\n<ul>\n`;
+        nsc += `<li><strong>${esc(item.title)}</strong>\n`;
+        if (item.description) nsc += `<p>${esc(item.description)}</p>\n`;
+        nsc += '<ul>\n';
         for (const child of item.children) {
-          const s = child._slug;
-          nsc += `  <li><a href="/${s}">${esc(child.title)}</a>`;
+          const url = item.external ? child.link : '/' + child._slug;
+          nsc += `  <li><a href="${esc(url)}">${esc(child.title)}</a>`;
           if (child.sub) nsc += ` — ${esc(child.sub)}`;
           nsc += `</li>\n`;
         }

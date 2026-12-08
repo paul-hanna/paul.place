@@ -1083,6 +1083,34 @@ of your body and slink silently down your gizzard` },
 <p>I continue to trod down the roads that bring me the most joy, ultimately. Bedford has plants plenty and a serenity to it that 7th lacks. I still know where I\u2019m going, but at times, I get lost along the way, stopping into a plant store or succumbing to the olfactory temptation of an Aesop. The paths home are infinitely variable despite the location staying the same, and sometimes I know exactly what path I\u2019m taking. Other times, I\u2019m not so sure.</p>` },
         ],
       },
+      {
+        group: true,
+        title: 'Product Writing',
+        description: 'A small sample of articles I wrote for YouTube Help. Google publishes these articles without individual bylines.',
+        external: true,
+        children: [
+          {
+            title: 'Tips to create YouTube Shorts',
+            link: 'https://support.google.com/youtube/answer/12948448?hl=en-GB&co=YOUTUBE._YTVideoType%3Dshorts',
+          },
+          {
+            title: 'Playables on YouTube',
+            link: 'https://support.google.com/youtube/answer/14328604?hl=en-GB',
+          },
+          {
+            title: 'Learn about managing clips',
+            link: 'https://support.google.com/youtube/answer/10332730?hl=en-GB&co=GENIE.Platform%3DDesktop',
+          },
+          {
+            title: 'Copyright on YouTube',
+            link: 'https://support.google.com/youtube/answer/2797466?hl=en-GB',
+          },
+          {
+            title: 'Official Artist Channel sections',
+            link: 'https://support.google.com/youtube/answer/9048214?hl=en-GB',
+          },
+        ],
+      },
     ]
   },
   about: {
@@ -1157,7 +1185,7 @@ Object.keys(sections).forEach(key => {
     if (!item.group) {
       slugMap[slug] = { sectionKey: key, itemIdx: idx };
     }
-    if (item.children) {
+    if (item.children && !item.external) {
       item.children.forEach((child, ci) => {
         const childSlug = child.slug || toSlug(child.title);
         child._slug = childSlug;
@@ -1512,6 +1540,7 @@ writingView.innerHTML = `
     <nav class="film-nav" aria-label="Sections">${navHtml('writing')}</nav>
     <div class="side-scroll">
       <div class="wr-tabs" role="tablist"></div>
+      <p class="wr-group-description" hidden></p>
       <div class="wr-list"></div>
       <div class="wr-contact">
         <div class="wr-contact-label">All professional inquiries</div>
@@ -1529,6 +1558,7 @@ writingView.innerHTML = `
 document.body.appendChild(writingView);
 
 const wrTabsEl = writingView.querySelector('.wr-tabs');
+const wrGroupDescriptionEl = writingView.querySelector('.wr-group-description');
 const wrListEl = writingView.querySelector('.wr-list');
 const wrReadEl = writingView.querySelector('.wr-read');
 let wrGroupIdx = 0;
@@ -1552,11 +1582,18 @@ function wrSelectGroup(gi, andShowFirst) {
   wrTabsEl.querySelectorAll('.wr-tab').forEach(t =>
     t.classList.toggle('on', parseInt(t.dataset.gi) === gi));
   const group = sections.writing.items[gi];
+  wrGroupDescriptionEl.textContent = group.description || '';
+  wrGroupDescriptionEl.hidden = !group.description;
   wrListEl.innerHTML = group.children.map((c, ci) => `
-    <a class="wr-row" href="/${c._slug}" data-ci="${ci}">
+    <a class="wr-row" href="${group.external ? c.link : '/' + c._slug}" data-ci="${ci}">
       <span class="wr-row-title">${c.title}</span>
-      <span class="wr-row-sub">${c.sub || ''}</span>
+      <span class="wr-row-sub">${group.external ? '↗' : c.sub || ''}</span>
     </a>`).join('');
+  if (group.external) {
+    wrReadEl.replaceChildren();
+    if (writingView.classList.contains('detail')) wrShowIndex(location.pathname === '/writing');
+    return;
+  }
   wrListEl.querySelectorAll('.wr-row').forEach(el => {
     el.addEventListener('click', (e) => { e.preventDefault(); wrShowChild(gi, parseInt(el.dataset.ci)); });
   });
