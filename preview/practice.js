@@ -998,7 +998,8 @@ function projectTransitionTarget(hash) {
     const link = work
       ? main.querySelector(".displayWork")
       : [...main.querySelectorAll(".a-desk a, .a-sheet a, .artEntry")].find(a => a.getAttribute("href") === hash);
-    target = link?.querySelector("img");
+    // Capture the frame and image together whenever the artwork has a window.
+    target = link?.closest(".a-window") ?? link?.querySelector("img");
   }
   if (!target) return;
   const rect = target.getBoundingClientRect();
@@ -1057,13 +1058,14 @@ function changePage() {
       return;
     }
     const projectHash = opening ? hash : url(work);
-    from.style.viewTransitionName = "selected-project";
+    const transitionName = design === "art" ? "art-window" : "selected-project";
+    from.style.viewTransitionName = transitionName;
     let to;
     const transition = document.startViewTransition(() => {
       from.style.removeProperty("view-transition-name");
       render();
       to = projectTransitionTarget(projectHash);
-      if (to) to.style.viewTransitionName = "selected-project";
+      if (to) to.style.viewTransitionName = transitionName;
     });
     transition.finished.finally(() => {
       to?.style.removeProperty("view-transition-name");
