@@ -1805,6 +1805,9 @@ body.d8 {
   color: white;
   font: bold 13px/18px var(--system-font);
 }
+.artworkLab.v1 .a-window:is(:hover, :focus-within) .a-title {
+  background: #000080;
+}
 .artworkLab.v1 .a-title::after,
 .artworkLab.v1 .viewSwitch a::after {
   display: none;
