@@ -55,7 +55,7 @@
   position: relative;
   overflow: hidden;
 }
-.d8 figure img + img {
+.d8 figure :is(img,picture) + img {
   position: absolute;
   inset: 0;
   height: 100%;
@@ -80,7 +80,7 @@
   text-underline-offset: 3px;
 }
 @media (hover: hover) {
-  .d8 figure:hover img + img {
+  .d8 figure:hover :is(img,picture) + img {
     opacity: 1;
     transition-delay: 0.35s;
   }

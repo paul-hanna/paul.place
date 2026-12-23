@@ -258,7 +258,7 @@ function contents() {
      : `<canvas width="530" height="560" aria-hidden="true"></canvas>`
  }</div>
  <nav class="genres" aria-label="Writing categories">${tabs}</nav>
- <div class="library"><div class="reader" hidden><nav aria-label="Reading controls"><a href="${pageLink("writing")}">☰ Index</a><button aria-label="Previous piece">◀</button><select aria-label="Choose a piece"></select><button aria-label="Next piece">▶</button></nav><div class="readerBody"><div class="readingPane" role="region" aria-label="Reading pane"><article class="copy"></article></div></div></div><div class="titles">${entries}</div>
+ <div class="library"><div class="reader" hidden><nav aria-label="Reading controls"><a class="backIndex" href="${pageLink("writing")}"><span aria-hidden="true">☰</span> Index</a><button aria-label="Previous piece">◀</button><select aria-label="Choose a piece"></select><button aria-label="Next piece">▶</button></nav><div class="readerBody"><div class="readingPane" role="region" aria-label="Reading pane"><article class="copy"></article></div></div></div><div class="titles">${entries}</div>
  </div>
  <footer class="writingFooter">
    <span aria-hidden="true">✦</span>
@@ -331,6 +331,11 @@ function contents() {
   reader
     .querySelectorAll("button")
     .forEach((btn, i) => (btn.onclick = () => step(i ? 1 : -1)));
+  const backLink = reader.querySelector("nav a");
+  let returningToCategories = false;
+  backLink.onclick = (e) => {
+    returningToCategories = narrowScreen.matches && !e.metaKey && !e.ctrlKey && !e.shiftKey;
+  };
   menu.onchange = () => open(readable()[menu.selectedIndex]);
   document.addEventListener("keydown", (e) => {
     if (
@@ -380,9 +385,13 @@ function contents() {
     } else {
       shelf();
       if (previous) {
-        scrollTo(0, returnY);
-        if (list.includes(previous) && !reserve)
+        scrollTo(0, returningToCategories ? 0 : returnY);
+        if (returningToCategories) {
+          tabsList[genres.indexOf(genre)]?.focus({ preventScroll: true });
+          returningToCategories = false;
+        } else if (list.includes(previous) && !reserve) {
           links[all.indexOf(previous)]?.focus({ preventScroll: true });
+        }
       }
     }
     previous = work;
@@ -478,7 +487,8 @@ const chromeTitles = new URLSearchParams(location.search).get("titles") === "chr
 function read(w) {
   main.querySelector(".copy").innerHTML =
     `<h1 class="${chromeTitles ? "chromeTitle" : ""}"><span>${safe(w.title)}</span></h1><small>${w.sub || w.category}</small>
- ${w.bodyType === "poetry" ? `<pre>${safe(w.body)}</pre>` : w.body}
+ ${w.bodyType === "poetry" ? `<pre>${safe(w.body).replace(/^ +/gm, spaces =>
+   `<span class="indent" style="--indent:${spaces.length * 0.55}vw">${spaces}</span>`)}</pre>` : w.body}
  <a href="${pageLink("writing")}">← Index</a>`;
   if (w.image) {
     const picture = new Image();
@@ -503,17 +513,60 @@ function read(w) {
       : "https://paul.place/" + slug;
   }
 }
-function photoNavigator(pane, w) {
-  // The cover for this series is also the last gallery photograph.
-  const photos = [w.images.at(-1), ...w.images.slice(0, -1)];
-  const controls = `<div class="photoControls">
+const photoControls = `<div class="photoControls">
     <button data-step="-1" aria-label="Previous photo">◀</button>
     <output aria-live="polite"></output>
     <button data-step="1" aria-label="Next photo">▶</button>
   </div>`;
+
+function bindControls(container, step) {
+  const surface = container.querySelector(".displayWork, .largePhoto");
+  let start;
+  surface.onpointerdown = (event) => {
+    if (event.pointerType === "touch") start = event.isPrimary ? event : null;
+  };
+  surface.onpointercancel = () => (start = null);
+  surface.onpointerup = (event) => {
+    if (!start || event.pointerId !== start.pointerId) return;
+    const dx = event.clientX - start.clientX;
+    const dy = event.clientY - start.clientY;
+    start = null;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+    step(dx < 0 ? 1 : -1);
+    // A swipe on the preview must not also open the enlarged photo.
+    const cancelClick = (click) => click.stopImmediatePropagation();
+    surface.addEventListener("click", cancelClick, { capture: true, once: true });
+    setTimeout(() => surface.removeEventListener("click", cancelClick, true), 350);
+  };
+  for (const button of container.querySelectorAll("[data-step]"))
+    button.onclick = () => step(Number(button.dataset.step));
+}
+
+function openPhoto(button) {
+  const photos = [...main.querySelectorAll("button[data-photo]")].map(el => el.dataset.photo);
+  if (!narrowScreen.matches || photos.length < 2) {
+    show(img(button.dataset.photo, work.title));
+    return;
+  }
+  show(`<img class="largePhoto" alt="">${photoControls}`);
+  let current = photos.indexOf(button.dataset.photo);
+  const image = viewer.querySelector(".largePhoto");
+  function step(delta) {
+    current = (current + delta + photos.length) % photos.length;
+    image.src = photos[current];
+    image.alt = work.title + ", photo " + (current + 1);
+    viewer.querySelector("output").textContent = `${current + 1} of ${photos.length}`;
+  }
+  step(0);
+  bindControls(viewer, step);
+}
+
+function photoNavigator(pane, w) {
+  // The cover for this series is also the last gallery photograph.
+  const photos = [w.images.at(-1), ...w.images.slice(0, -1)];
   pane.insertAdjacentHTML("beforeend", `
     <button class="displayWork" aria-label="Enlarge selected photo"><img alt=""></button>
-    <div class="photoTools">${controls}<button class="zoomPhoto">Enlarge +</button></div>
+    <div class="photoTools">${photoControls}<button class="zoomPhoto">Enlarge +</button></div>
     <div class="photoStrip" role="group" aria-label="Photographs">
       ${photos.map((path, i) => `<button aria-label="Photo ${i + 1}">${img("../" + path)}</button>`).join("")}
     </div>`);
@@ -536,37 +589,16 @@ function photoNavigator(pane, w) {
     if (left < 0 || left + active.offsetWidth > strip.clientWidth)
       strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
   }
-  function bindControls(container) {
-    const surface = container.querySelector(".displayWork, .largePhoto");
-    let start;
-    surface.onpointerdown = (event) => {
-      if (event.pointerType === "touch") start = event.isPrimary ? event : null;
-    };
-    surface.onpointercancel = () => (start = null);
-    surface.onpointerup = (event) => {
-      if (!start || event.pointerId !== start.pointerId) return;
-      const dx = event.clientX - start.clientX;
-      const dy = event.clientY - start.clientY;
-      start = null;
-      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
-      select(current + (dx < 0 ? 1 : -1));
-      // A swipe on the preview must not also open the enlarged photo.
-      const cancelClick = (click) => click.stopImmediatePropagation();
-      surface.addEventListener("click", cancelClick, { capture: true, once: true });
-      setTimeout(() => surface.removeEventListener("click", cancelClick, true), 350);
-    };
-    for (const button of container.querySelectorAll("[data-step]"))
-      button.onclick = () => select(current + Number(button.dataset.step));
-  }
+  const step = delta => select(current + delta);
   function enlarge() {
-    show(`<img class="largePhoto" alt="">${controls}`);
+    show(`<img class="largePhoto" alt="">${photoControls}`);
     update(viewer);
-    bindControls(viewer);
+    bindControls(viewer, step);
   }
   pane.querySelector(".displayWork").onclick = enlarge;
   pane.querySelector(".zoomPhoto").onclick = enlarge;
   thumbs.forEach((button, i) => button.onclick = () => select(i));
-  bindControls(pane);
+  bindControls(pane, step);
   select(0);
 }
 
@@ -936,7 +968,7 @@ document.addEventListener("click", (event) => {
   const data = el.dataset;
 
   if ("about" in data) about();
-  if (data.photo) show(img(data.photo, work.title));
+  if (data.photo) openPhoto(el);
   if ("reel" in data)
     show('<video autoplay playsinline controls src="../reel.mp4"></video>');
   if ("play" in data) {

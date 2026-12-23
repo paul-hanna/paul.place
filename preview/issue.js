@@ -5,11 +5,19 @@ function issue(order, header, { selectedLayout = false } = {}) {
     if (selectedLayout && w.i === 1) cover = "../images/works/fallout-gallery-8.png";
     if (selectedLayout && w._slug === "vellum-campaign-shoot")
       cover = "../images/works/vellum-campaign-shoot-4.jpg";
-    const photo = selectedLayout && w._slug === "vellum-find-time-for-you"
+    const mobileCover = selectedLayout && {
+      "fallout": w.src,
+      "rightwhereyouwantme": "../images/thumbs/rightwhereyouwantme.webp",
+      "vellum-campaign-shoot": "../images/thumbs/vellum-campaign-shoot-4.webp",
+    }[w._slug];
+    const photo = mobileCover
+      ? `<picture><source media="(max-width:760px)" srcset="${mobileCover}">${img(cover)}</picture>`
+      : selectedLayout && w._slug === "vellum-find-time-for-you"
       ? `<img src="${cover}" srcset="${cover} 900w, ../${w.image} 3840w" sizes="(max-width: 760px) 94vw, 59vw" alt="">`
       : img(cover);
     const alternate = w.type === "Photography" ? null : frames(w)[1];
-    const still = alternate ? img(alternate) : "";
+    const still = alternate && (!selectedLayout || matchMedia("(hover: hover)").matches)
+      ? img(alternate) : "";
     return link(
       w,
       `<figure>${photo}${still}</figure><div><span>${w.title}</span><small>${w.client || w.type}</small></div>`,
