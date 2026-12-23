@@ -563,6 +563,19 @@ const catalog = {
         "description": "<p>A speculative news broadcast for an audience of fish.</p>"
       },
       {
+        "title": "Blind Side",
+        "tags": [
+          "Interactive/Web Art"
+        ],
+        "sub": "Web art",
+        "link": "https://paul.tube/blindside/",
+        "linkLabel": "View",
+        "image": "images/works/blind-side.png",
+        "_slug": "blind-side",
+        "blurb": "A study of selective policing through video assistant refereeing (VAR).",
+        "description": "<p>A study of selective policing through video assistant refereeing (VAR).</p>"
+      },
+      {
         "title": "Panopticon",
         "tags": [
           "Interactive/Web Art"

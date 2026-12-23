@@ -146,6 +146,11 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://paul.place/blind-side</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://paul.place/panopticon</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

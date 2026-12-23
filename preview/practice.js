@@ -146,16 +146,18 @@ const indexLead = [
   "notes-from-underground",
   "translated",
   "tower-of-babel",
+  "blind-side",
 ];
 const indexWorks = [
   ...indexLead.map((id) => artworks.find((work) => work._slug === id)),
   ...orderedWorks.filter((work) => !indexLead.includes(work._slug)),
-  ...artworks.filter((t) => !orderedWorks.includes(t)),
+  ...artworks.filter((t) => !orderedWorks.includes(t) && !indexLead.includes(t._slug)),
 ];
 
 const desktopWorks = [
   ...orderedWorks,
   artworks.find((w) => w._slug === "can-we-bring-them-back"),
+  artworks.find((w) => w._slug === "blind-side"),
 ];
 const mobileDesktopWorks = indexWorks.filter(w => desktopWorks.includes(w));
 const narrowScreen = matchMedia("(max-width: 760px)");
