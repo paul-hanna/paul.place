@@ -629,13 +629,13 @@ function updateArtNavigation(w) {
 
 function exhibit(w) {
   const playable = w.video || w.embed;
-  const kind = w.link ? "web" : playable ? "movie" : "object";
+  const kind = w.link && w._slug !== "placement" ? "web" : playable ? "movie" : "object";
   const back = pageLink("art", artView === "index" ? "index" : null);
   const bar = (name, close = false) =>
     `<div class="a-title"><span>${name}</span>${close ? `<a href="${back}" aria-label="Close project">×</a>` : ""}</div>`;
   const poster = img("../" + w.image, w.title);
   const action = w.link
-    ? `<a class="displayWork" href="${w.link}" target="_blank" rel="noopener">${poster}<span>Open website${newTabIcon}</span></a>`
+    ? `<a class="displayWork" href="${w.link}" target="_blank" rel="noopener">${poster}<span>${w._slug === "placement" ? w.linkLabel : "Open website"}${newTabIcon}</span></a>`
     : `<button class="displayWork" ${playable ? "data-play" : 'data-photo="../' + w.image + '"'}>${poster}<span>${playable ? "▶ Play work" : "Enlarge +"}</span></button>`;
   const navigatePhotos = w._slug === "i-know-it-when-i-see-it";
   const gallery = !navigatePhotos && w.images
@@ -645,7 +645,7 @@ function exhibit(w) {
     )
     .join("");
   main.innerHTML = `<article class="studio ${kind}">
- <section class="a-window monitor${navigatePhotos ? " photoNavigator" : ""}">${bar(w.link ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${navigatePhotos ? "" : action}</section>
+ <section class="a-window monitor${navigatePhotos ? " photoNavigator" : ""}">${bar(kind === "web" ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${navigatePhotos ? "" : action}</section>
  <div class="sideFiles">
  <section class="a-window notes">${bar("Project info")}<div><h1>${w.title}</h1><p>${w.sub || ""}</p>${w.description ? `<div class="statementWrap"><div class="statement" role="region" aria-label="Project description">${w.description}</div></div>` : ""}</div></section>
  ${gallery ? `<section class="a-window prints">${bar("Images (" + w.images.length + ")")}<div>${gallery}</div></section>` : ""}
@@ -808,7 +808,7 @@ function openPanel(body) {
 }
 function directory() {
   const groups = [
-    { name: "Web art", items: indexWorks.filter((w) => w.link) },
+    { name: "Web art", items: indexWorks.filter((w) => w.link && w._slug !== "placement") },
     {
       name: "Moving image",
       items: indexWorks
