@@ -498,7 +498,7 @@ const catalog = {
         "tags": [
           "Interactive/Web Art"
         ],
-        "sub": "Web art",
+        "sub": "Web art · 2025",
         "link": "https://paul.tube/waitingleaving/",
         "linkLabel": "View",
         "image": "images/works/waiting-leaving.jpg",
@@ -511,7 +511,7 @@ const catalog = {
         "tags": [
           "Interactive/Web Art"
         ],
-        "sub": "Web art",
+        "sub": "Web art · 2025",
         "link": "https://oral.pub/notes/",
         "linkLabel": "View",
         "image": "images/works/notes-from-underground.jpg",
@@ -554,7 +554,7 @@ const catalog = {
         "tags": [
           "Interactive/Web Art"
         ],
-        "sub": "Web art",
+        "sub": "Web art · 2025",
         "link": "https://paul.tube/news-tomorrow/",
         "linkLabel": "View",
         "image": "images/works/news-tomorrow.png",
@@ -567,10 +567,11 @@ const catalog = {
         "tags": [
           "Interactive/Web Art"
         ],
-        "sub": "Web art",
+        "sub": "Web art · 2027",
         "link": "https://paul.tube/blindside/",
         "linkLabel": "View",
         "image": "images/works/blind-side.png",
+        "year": 2027,
         "_slug": "blind-side",
         "blurb": "A study of selective policing through video assistant refereeing (VAR).",
         "description": "<p>A study of selective policing through video assistant refereeing (VAR).</p>"
@@ -580,7 +581,7 @@ const catalog = {
         "tags": [
           "Interactive/Web Art"
         ],
-        "sub": "Web art",
+        "sub": "Web art · 2025",
         "link": "https://paul.tube/multiscreen/panopticon/",
         "linkLabel": "View",
         "image": "images/works/panopticon.png",
@@ -593,7 +594,7 @@ const catalog = {
         "tags": [
           "Interactive/Web Art"
         ],
-        "sub": "Web art · Three.js",
+        "sub": "Web art · Three.js · 2026",
         "link": "https://paul.tube/maxwell/",
         "linkLabel": "View",
         "image": "images/works/ghislaine.png",
@@ -661,7 +662,7 @@ const catalog = {
       },
       {
         "title": "Tower of Babel",
-        "sub": "BRIC + NYC Data x Design exhibition · with Aida Razavilar",
+        "sub": "BRIC + NYC Data x Design exhibition · with Aida Razavilar · 2025",
         "year": 2025,
         "tags": [
           "Sculpture",
