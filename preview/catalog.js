@@ -10,22 +10,6 @@ const catalog = {
     ],
     "items": [
       {
-        "title": "GEO Certification for Creators",
-        "_slug": "geo-certification",
-        "tags": [
-          "Commercial"
-        ],
-        "client": "Sundogs & Creators Guild of America",
-        "year": 2026,
-        "sub": "Sundogs & Creators Guild of America \u00b7 Director, 10 episodes \u00b7 2026",
-        "image": "preview/editorial/geo-conversation.jpg",
-        "link": "https://sun-s-site-3cad.thinkific.com/products/courses/geo-creator-certification",
-        "linkLabel": "Explore the course",
-        "roles": ["Director"],
-        "episodes": 10,
-        "description": "A ten-episode series about how AI search tools choose which videos to cite. The course follows a product review from the first research question to the final edit."
-      },
-      {
         "title": "Vellum - Find time for you",
         "roles": [
           "Director",
@@ -69,6 +53,22 @@ const catalog = {
         ],
         "sub": "Director, Writer, Soundtrack · 2026",
         "_slug": "vellum-product-launch"
+      },
+      {
+        "title": "GEO Certification for Creators",
+        "_slug": "geo-certification",
+        "tags": [
+          "Commercial"
+        ],
+        "client": "Sundogs & Creators Guild of America",
+        "year": 2026,
+        "sub": "Sundogs & Creators Guild of America \u00b7 Director, 10 episodes \u00b7 2026",
+        "image": "preview/editorial/geo-conversation.jpg",
+        "link": "https://sun-s-site-3cad.thinkific.com/products/courses/geo-creator-certification",
+        "linkLabel": "Explore the course",
+        "roles": ["Director"],
+        "episodes": 10,
+        "description": "A ten-episode series about how AI search tools choose which videos to cite. The course follows a product review from the first research question to the final edit."
       },
       {
         "title": "FALLOUT",
