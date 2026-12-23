@@ -504,7 +504,7 @@ const catalog = {
         "image": "images/works/waiting-leaving.jpg",
         "year": 2025,
         "_slug": "waiting-leaving",
-        "description": "<p>Interactive screenplay</p>"
+        "description": "<p>Interactive screenplay.</p>"
       },
       {
         "title": "Notes from Underground",

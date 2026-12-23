@@ -827,7 +827,7 @@ function directory() {
     dispatch: ["Web art"],
     "waiting-leaving": [
       "Web art",
-      "Interactive screenplay",
+      "Interactive screenplay.",
     ],
     "notes-from-underground": [
       "Web art",
@@ -875,7 +875,7 @@ function directory() {
     ],
     "i-know-it-when-i-see-it": [
       "Sculpture",
-      "A television worn over the head, photographed in a stairwell.",
+      "Wearable sculpture. TV mask and remote sabre.",
     ],
     "tower-of-babel": [
       "Interactive installation",
