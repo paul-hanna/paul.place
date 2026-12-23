@@ -157,6 +157,11 @@ const desktopWorks = [
   ...orderedWorks,
   artworks.find((w) => w._slug === "can-we-bring-them-back"),
 ];
+const mobileDesktopWorks = indexWorks.filter(w => desktopWorks.includes(w));
+const narrowScreen = matchMedia("(max-width: 760px)");
+function desktopSequence() {
+  return narrowScreen.matches && !blueArt ? mobileDesktopWorks : desktopWorks;
+}
 let filteredWorks = indexWorks;
 const sections = { film: films, art: artworks, writing: texts };
 const viewer = document.querySelector("#viewer"),
@@ -193,7 +198,10 @@ document.addEventListener("keydown", (event) => {
     moreMenu.focus();
   }
 });
-matchMedia("(max-width:760px)").addEventListener("change", closeExtras);
+narrowScreen.addEventListener("change", () => {
+  closeExtras();
+  if (design === "art" && work && artView === "art") updateArtNavigation(work);
+});
 window.addEventListener("hashchange", closeExtras);
 let design, work, pageKey;
 let artView = "art";
@@ -455,8 +463,15 @@ function renderHome() {
   }
   if (design === "writing") return contents();
   if (artView === "index") return directory();
-  const order = desktopWorks;
-  artworkStudy(blueArt ? 3 : 1, null, { order, header: "" });
+  artworkStudy(blueArt ? 3 : 1, null, { order: desktopWorks, header: "" });
+  const desk = main.querySelector(".a-desk");
+  if (desk) {
+    // Keep each window's original coordinates, drag state and minimize controls.
+    const windows = new Map(desktopWorks.map((w, i) => [w, desk.children[i]]));
+    const arrange = () => desk.append(...desktopSequence().map(w => windows.get(w)));
+    if (narrowScreen.matches) arrange();
+    narrowScreen.addEventListener("change", arrange);
+  }
   main.insertAdjacentHTML("afterbegin", viewSwitch());
 }
 const chromeTitles = new URLSearchParams(location.search).get("titles") === "chrome";
@@ -568,14 +583,18 @@ document.addEventListener("keydown", (event) => {
     container.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 });
 
-function exhibit(w) {
-  const playable = w.video || w.embed;
-  const kind = w.link ? "web" : playable ? "movie" : "object";
-  const order = artView === "index" ? filteredWorks : desktopWorks;
+function updateArtNavigation(w) {
+  const order = artView === "index" ? filteredWorks : desktopSequence();
   const sequence = order.includes(w) ? order : indexWorks;
   const n = sequence.indexOf(w);
   const prev = sequence[(n + sequence.length - 1) % sequence.length],
     next = sequence[(n + 1) % sequence.length];
+  main.querySelector(".studioBar div").innerHTML = `<a href="${url(prev)}" aria-label="Previous project">◀</a> ${n + 1} / ${sequence.length} <a href="${url(next)}" aria-label="Next project">▶</a>`;
+}
+
+function exhibit(w) {
+  const playable = w.video || w.embed;
+  const kind = w.link ? "web" : playable ? "movie" : "object";
   const back = pageLink("art", artView === "index" ? "index" : null);
   const bar = (name, close = false) =>
     `<div class="a-title"><span>${name}</span>${close ? `<a href="${back}" aria-label="Close project">×</a>` : ""}</div>`;
@@ -597,7 +616,8 @@ function exhibit(w) {
  ${gallery ? `<section class="a-window prints">${bar("Images (" + w.images.length + ")")}<div>${gallery}</div></section>` : ""}
  </div>
  </article>
- <nav class="studioBar"><a href="${back}">← ${artView === "index" ? "Index" : "Desktop"}</a><div><a href="${url(prev)}" aria-label="Previous project">◀</a> ${n + 1} / ${sequence.length} <a href="${url(next)}" aria-label="Next project">▶</a></div></nav>`;
+ <nav class="studioBar"><a href="${back}">← ${artView === "index" ? "Index" : "Desktop"}</a><div></div></nav>`;
+  updateArtNavigation(w);
   main.insertAdjacentHTML("afterbegin", viewSwitch());
   if (navigatePhotos) photoNavigator(main.querySelector(".photoNavigator"), w);
   addStatementBar(main.querySelector(".studio .statement"));
