@@ -1,7 +1,10 @@
 function issue(order, header, { selectedLayout = false } = {}) {
   function plate(item) {
     const w = selectedLayout ? item : works[item];
-    const cover = selectedLayout && w.i === 1 ? "../images/works/fallout-gallery-8.png" : w.src;
+    let cover = w.src;
+    if (selectedLayout && w.i === 1) cover = "../images/works/fallout-gallery-8.png";
+    if (selectedLayout && w._slug === "vellum-campaign-shoot")
+      cover = "../images/works/vellum-campaign-shoot-4.jpg";
     const photo = selectedLayout && w._slug === "vellum-find-time-for-you"
       ? `<img src="${cover}" srcset="${cover} 900w, ../${w.image} 3840w" sizes="(max-width: 760px) 94vw, 59vw" alt="">`
       : img(cover);

@@ -501,7 +501,7 @@ body.d8 {
 .d8 .closing [href="#film/disposal"] img:first-child { object-position: 20% center; }
 .closing [href="#film/o-superman"] { grid-area: superman; }
 .closing [href="#film/vellum-campaign-shoot"] { grid-area: campaign; }
-.d8 .closing [href="#film/vellum-campaign-shoot"] img { object-position: 55% center; }
+.d8 .closing [href="#film/vellum-campaign-shoot"] img { object-position: 26% center; }
 .d8 .closing figure, .d8 .closing figure img {
   height: 100%;
   object-fit: cover;
