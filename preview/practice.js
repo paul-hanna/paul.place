@@ -138,7 +138,7 @@ const artworks = catalog.multimedia.items
 const texts = catalog.writing.items.flatMap((group) =>
   group.children.map((w) => ({ ...w, category: group.title })),
 );
-const desktopWorks = artOrder.map((id) => artworks.find((t) => t._slug === id));
+const orderedWorks = artOrder.map((id) => artworks.find((t) => t._slug === id));
 const indexLead = [
   "placement",
   "waiting-leaving",
@@ -149,10 +149,14 @@ const indexLead = [
 ];
 const indexWorks = [
   ...indexLead.map((id) => artworks.find((work) => work._slug === id)),
-  ...desktopWorks.filter((work) => !indexLead.includes(work._slug)),
-  ...artworks.filter((t) => !desktopWorks.includes(t)),
+  ...orderedWorks.filter((work) => !indexLead.includes(work._slug)),
+  ...artworks.filter((t) => !orderedWorks.includes(t)),
 ];
 
+const desktopWorks = [
+  ...orderedWorks,
+  artworks.find((w) => w._slug === "can-we-bring-them-back"),
+];
 let filteredWorks = indexWorks;
 const sections = { film: films, art: artworks, writing: texts };
 const viewer = document.querySelector("#viewer"),
@@ -631,15 +635,6 @@ function render() {
   if (design === "art" && tealArt) document.body.classList.add("teal");
   if (design === "writing") refreshWriting();
   scrollTo(0, work ? 0 : positions.get(pageKey) || 0);
-  const tiles = main.querySelectorAll(
-    ".a-sheet a,.a-desk section,.displayWork",
-  );
-  let count = 0;
-  for (const tile of tiles) {
-    const rect = tile.getBoundingClientRect();
-    tile.style.viewTransitionName =
-      rect.bottom > 0 && rect.top < innerHeight ? "plate-" + count++ : "none";
-  }
 }
 function openPanel(body) {
   panel.querySelector("div").innerHTML = body;
@@ -829,12 +824,19 @@ document.addEventListener("click", (event) => {
     }
   }
 });
-// Match only the selected film and its poster, using the current scroll position.
-function filmTransitionTarget(hash) {
-  if (design !== "film" || filmIndex) return;
-  const target = work
-    ? main.querySelector(".poster, .campaign button")
-    : [...main.querySelectorAll("section a")].find(a => a.hash === hash);
+// Match the selected project after scrolling, regardless of its position in the grid.
+function projectTransitionTarget(hash) {
+  let target;
+  if (design === "film" && !filmIndex) {
+    target = work
+      ? main.querySelector(".poster, .campaign button")
+      : [...main.querySelectorAll("section a")].find(a => a.hash === hash);
+  } else if (design === "art") {
+    const link = work
+      ? main.querySelector(".displayWork")
+      : [...main.querySelectorAll(".a-desk a, .a-sheet a, .artEntry")].find(a => a.hash === hash);
+    target = link?.querySelector("img");
+  }
   if (!target) return;
   const rect = target.getBoundingClientRect();
   if (rect.bottom > 0 && rect.top < innerHeight) return target;
@@ -855,21 +857,21 @@ window.onhashchange = () => {
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
     const hash = location.hash;
-    const opening = !work && hash.startsWith("#film/") && hash !== "#film/index";
-    const closing = work && hash === "#film";
-    const from = (opening || closing) && filmTransitionTarget(hash);
+    const opening = !work && hash.startsWith(url() + "/") && hash !== url() + "/index";
+    const closing = work && (hash === url() || hash === url() + "/index");
+    const from = (opening || closing) && projectTransitionTarget(hash);
     if (!from) {
       document.startViewTransition(render);
       return;
     }
-    const filmHash = opening ? hash : url(work);
-    from.style.viewTransitionName = "selected-film";
+    const projectHash = opening ? hash : url(work);
+    from.style.viewTransitionName = "selected-project";
     let to;
     const transition = document.startViewTransition(() => {
       from.style.removeProperty("view-transition-name");
       render();
-      to = filmTransitionTarget(filmHash);
-      if (to) to.style.viewTransitionName = "selected-film";
+      to = projectTransitionTarget(projectHash);
+      if (to) to.style.viewTransitionName = "selected-project";
     });
     transition.finished.finally(() => {
       to?.style.removeProperty("view-transition-name");

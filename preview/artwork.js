@@ -43,6 +43,7 @@ function artworkStudy(variant, work, options = {}) {
       [83, 16, 15],
       [1, 35, 17],
       [55, 62, 19],
+      [21.5, 71.5, 19],
     ];
     const files = order
       .map((w, i) => {
