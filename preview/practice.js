@@ -219,6 +219,11 @@ const safe = (value) =>
     .replaceAll(">", "&gt;");
 const reserve = new URLSearchParams(location.search).get("writing") === "book";
 let refreshWriting;
+const newTabIcon = `&nbsp;<svg class="newTabIcon" role="img" aria-label="Opens in a new tab" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+  <title>Opens in a new tab</title>
+  <path d="M7 3H2v11h11V9M7 9l7-7M9 2h5v5"/>
+</svg>`;
+
 function contents() {
   const groups = catalog.writing.items;
   const substack = catalog.about.links.find(link => link.label === "Substack");
@@ -230,17 +235,13 @@ function contents() {
         `<button aria-pressed="${i === 0}" data-category="${i}">${g.title}</button>`,
     )
     .join("");
-  const newTabIcon = `&nbsp;<svg class="newTabIcon" role="img" aria-label="Opens in a new tab" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-    <title>Opens in a new tab</title>
-    <path d="M7 3H2v11h11V9M7 9l7-7M9 2h5v5"/>
-  </svg>`;
   const entries = order
     .map((i) => {
       const group = groups[i];
       const links = group.children
         .map((w) => {
           const detail = w.sub || (w.link?.startsWith("https://support.google.com/youtube/") ? "YouTube Help" : "");
-          const icon = w._slug ? "" : group.external ? newTabIcon : " ↗";
+          const icon = w._slug ? "" : newTabIcon;
           const row = `<span>${safe(w.title)}${icon}</span><small>${safe(detail)}</small>`;
           return w._slug
             ? link(w, row)
@@ -262,7 +263,7 @@ function contents() {
  </div>
  <footer class="writingFooter">
    <span aria-hidden="true">✦</span>
-   <a class="substackLink" href="${substack.href}" target="_blank" rel="noopener">Substack</a>
+   <a class="substackLink" href="${substack.href}" target="_blank" rel="noopener">Substack${newTabIcon}</a>
    <span aria-hidden="true">✦</span>
  </footer></div>`;
   const stars = main.querySelector(".stars");
@@ -442,7 +443,7 @@ function filmPage(w) {
       : `<a href="${pageLink("film")}">← Selected</a>`;
   const heading = `<div class="credits"><h1>${w.title}</h1><p>${w.sub}</p></div>`;
   const poster = w.link
-    ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener">${img(cover, w.title)}<span class="filmPlay">Visit film website ↗</span></a>`
+    ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener">${img(cover, w.title)}<span class="filmPlay">Visit film website${newTabIcon}</span></a>`
     : !w.embed && !w.video
       ? `<button class="poster" data-photo="${cover}" aria-label="Enlarge photograph">${img(cover)}</button>`
       : `<button class="poster" data-play aria-label="Watch film — ${safe(w.title)}">
@@ -454,7 +455,7 @@ function filmPage(w) {
     main.innerHTML = `<article class="project">${heading}
     <figure class="courseFilm">
      <img src="${cover}" alt="Two speakers in leather chairs facing each other across a small table">
-     <figcaption><div><p>${safe(w.description)}</p></div><a href="${w.link}" target="_blank" rel="noopener">${safe(w.linkLabel)}</a></figcaption>
+     <figcaption><div><p>${safe(w.description)}</p></div><a href="${w.link}" target="_blank" rel="noopener">${safe(w.linkLabel)}${newTabIcon}</a></figcaption>
     </figure>${end}</article>`;
     return;
   }
@@ -632,7 +633,7 @@ function exhibit(w) {
     `<div class="a-title"><span>${name}</span>${close ? `<a href="${back}" aria-label="Close project">×</a>` : ""}</div>`;
   const poster = img("../" + w.image, w.title);
   const action = w.link
-    ? `<a class="displayWork" href="${w.link}" target="_blank" rel="noopener">${poster}<span>Open website ↗</span></a>`
+    ? `<a class="displayWork" href="${w.link}" target="_blank" rel="noopener">${poster}<span>Open website${newTabIcon}</span></a>`
     : `<button class="displayWork" ${playable ? "data-play" : 'data-photo="../' + w.image + '"'}>${poster}<span>${playable ? "▶ Play work" : "Enlarge +"}</span></button>`;
   const navigatePhotos = w._slug === "i-know-it-when-i-see-it";
   const gallery = !navigatePhotos && w.images
@@ -649,6 +650,8 @@ function exhibit(w) {
  </div>
  </article>
  <nav class="studioBar"><a href="${back}">← ${artView === "index" ? "Index" : "Desktop"}</a><div></div></nav>`;
+  for (const link of main.querySelectorAll('.statement a[target="_blank"]'))
+    link.insertAdjacentHTML("beforeend", newTabIcon);
   updateArtNavigation(w);
   main.insertAdjacentHTML("afterbegin", viewSwitch());
   if (navigatePhotos) photoNavigator(main.querySelector(".photoNavigator"), w);
@@ -950,8 +953,8 @@ function about() {
         </section>
       </div>
       <nav class="profileLinks" aria-label="Résumé and links">
-        <div><a href="../${a.resume}" target="_blank" rel="noopener">Résumé</a><a href="${reel.href}" target="_blank" rel="noopener">Director Reel</a></div>
-        <div>${profiles.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join("")}</div>
+        <div><a href="../${a.resume}" target="_blank" rel="noopener">Résumé</a><a href="${reel.href}" target="_blank" rel="noopener">Director Reel${newTabIcon}</a></div>
+        <div>${profiles.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${l.label}${newTabIcon}</a>`).join("")}</div>
       </nav>
     </article>`);
 }

@@ -366,7 +366,7 @@ html:has(#infoPanel[open]) {
   }
   .profileLinks > div:last-child {
     flex-wrap: wrap;
-    font-size: 14px;
+    font-size: clamp(12px, 3.6vw, 14px);
   }
   .profileLinks a {
     padding: 14px 0;
@@ -976,7 +976,7 @@ body.d8 {
   gap: 16px;
   padding: 8px 0;
 }
-.titles .newTabIcon {
+.newTabIcon, .d8 .filmPlay .newTabIcon {
   display: inline-block;
   width: .73em;
   height: .73em;
