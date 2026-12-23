@@ -1727,16 +1727,46 @@ body.d8 {
 .readingPane::-webkit-scrollbar { display: none; }
 .reading .reader .statementRail button:hover { background: #c0c0c0; }
 @media (min-width: 761px) {
-  .night .sky { height: calc(100svh - var(--mast) - 16px); min-height: 0; }
+  .night .sky { height: calc(100svh - var(--mast) - 80px); min-height: 0; }
   .night.reading {
     grid-template-rows: auto minmax(0, 1fr);
   }
   .reading .copy { max-width: 82ch; }
 }
 
-.library .substackLink {
+.night:not(.reading) {
+  padding-bottom: 0;
+}
+.night .library {
+  padding-bottom: 0;
+}
+@media (min-width: 761px) {
+  .writingFooter {
+    margin-right: -3vw;
+  }
+}
+.writingFooter {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: auto;
+  padding: 16px 0 20px;
+  gap: 10px;
+  color: #ffff80;
+  font: 14px Times, serif;
+}
+.writingFooter::before, .writingFooter::after {
+  content: "";
+  width: min(21vw, 220px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #ca96ff, #7bd5ff, #ffff80);
+}
+.writingFooter::after {
+  transform: scaleX(-1);
+}
+.writingFooter .substackLink {
   display: inline-block;
-  margin-top: 18px;
   padding: 10px 0;
   color: #ffff80;
   font: bold italic 20px/1.2 Times, serif;
@@ -1744,10 +1774,10 @@ body.d8 {
   text-decoration: underline 1px;
   text-underline-offset: 3px;
 }
-.substackLink:is(:hover, :focus-visible) {
+.writingFooter .substackLink:is(:hover, :focus-visible) {
   color: white;
 }
-.reading .substackLink {
+.reading .writingFooter {
   display: none;
 }
 .titles .writingNote {
