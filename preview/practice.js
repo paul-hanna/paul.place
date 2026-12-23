@@ -462,6 +462,86 @@ function read(w) {
       : "https://paul.place/" + slug;
   }
 }
+function photoNavigator(pane, w) {
+  // The cover for this series is also the last gallery photograph.
+  const photos = [w.images.at(-1), ...w.images.slice(0, -1)];
+  const controls = `<div class="photoControls">
+    <button data-step="-1" aria-label="Previous photo">◀</button>
+    <output aria-live="polite"></output>
+    <button data-step="1" aria-label="Next photo">▶</button>
+  </div>`;
+  pane.insertAdjacentHTML("beforeend", `
+    <button class="displayWork" aria-label="Enlarge selected photo"><img alt=""></button>
+    <div class="photoTools">${controls}<button class="zoomPhoto">Enlarge +</button></div>
+    <div class="photoStrip" role="group" aria-label="Photographs">
+      ${photos.map((path, i) => `<button aria-label="Photo ${i + 1}">${img("../" + path)}</button>`).join("")}
+    </div>`);
+  const strip = pane.querySelector(".photoStrip");
+  const thumbs = [...strip.children];
+  let current = 0;
+  function update(container) {
+    const image = container.querySelector(".displayWork img, .largePhoto");
+    image.src = thumbs[current].firstElementChild.src;
+    image.alt = w.title + ", photo " + (current + 1);
+    container.querySelector("output").textContent = `${current + 1} of ${photos.length}`;
+  }
+  function select(i) {
+    current = (i + photos.length) % photos.length;
+    update(pane);
+    if (viewer.querySelector(".largePhoto")) update(viewer);
+    thumbs.forEach((button, n) => button.setAttribute("aria-pressed", n === current));
+    const active = thumbs[current];
+    const left = active.offsetLeft - strip.scrollLeft;
+    if (left < 0 || left + active.offsetWidth > strip.clientWidth)
+      strip.scrollLeft = active.offsetLeft - (strip.clientWidth - active.offsetWidth) / 2;
+  }
+  function bindControls(container) {
+    const surface = container.querySelector(".displayWork, .largePhoto");
+    let start;
+    surface.onpointerdown = (event) => {
+      if (event.pointerType === "touch") start = event.isPrimary ? event : null;
+    };
+    surface.onpointercancel = () => (start = null);
+    surface.onpointerup = (event) => {
+      if (!start || event.pointerId !== start.pointerId) return;
+      const dx = event.clientX - start.clientX;
+      const dy = event.clientY - start.clientY;
+      start = null;
+      if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)) return;
+      select(current + (dx < 0 ? 1 : -1));
+      // A swipe on the preview must not also open the enlarged photo.
+      const cancelClick = (click) => click.stopImmediatePropagation();
+      surface.addEventListener("click", cancelClick, { capture: true, once: true });
+      setTimeout(() => surface.removeEventListener("click", cancelClick, true), 350);
+    };
+    for (const button of container.querySelectorAll("[data-step]"))
+      button.onclick = () => select(current + Number(button.dataset.step));
+  }
+  function enlarge() {
+    show(`<img class="largePhoto" alt="">${controls}`);
+    update(viewer);
+    bindControls(viewer);
+  }
+  pane.querySelector(".displayWork").onclick = enlarge;
+  pane.querySelector(".zoomPhoto").onclick = enlarge;
+  thumbs.forEach((button, i) => button.onclick = () => select(i));
+  bindControls(pane);
+  select(0);
+}
+
+document.addEventListener("keydown", (event) => {
+  if (event.altKey || event.metaKey || event.ctrlKey || panel.open) return;
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+  if (!step) return;
+  const container = viewer.open ? viewer : main.querySelector(".photoNavigator");
+  const button = container?.querySelector(`[data-step="${step}"]`);
+  if (!button) return;
+  event.preventDefault();
+  button.click();
+  if (event.target.closest(".photoStrip"))
+    container.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
+});
+
 function exhibit(w) {
   const playable = w.video || w.embed;
   const kind = w.link ? "web" : playable ? "movie" : "object";
@@ -477,14 +557,15 @@ function exhibit(w) {
   const action = w.link
     ? `<a class="displayWork" href="${w.link}" target="_blank" rel="noopener">${poster}<span>Open website ↗</span></a>`
     : `<button class="displayWork" ${playable ? "data-play" : 'data-photo="../' + w.image + '"'}>${poster}<span>${playable ? "▶ Play work" : "Enlarge +"}</span></button>`;
-  const gallery = w.images
+  const navigatePhotos = w._slug === "i-know-it-when-i-see-it";
+  const gallery = !navigatePhotos && w.images
     ?.map(
       (path, i) =>
         `<button data-photo="../${path}" aria-label="Enlarge image ${i + 1}">${img("../" + path)}</button>`,
     )
     .join("");
   main.innerHTML = `<article class="studio ${kind}">
- <section class="a-window monitor">${bar(w.link ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${action}</section>
+ <section class="a-window monitor${navigatePhotos ? " photoNavigator" : ""}">${bar(w.link ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${navigatePhotos ? "" : action}</section>
  <div class="sideFiles">
  <section class="a-window notes">${bar("Project info")}<div><h1>${w.title}</h1><p>${w.sub || ""}</p>${w.description ? `<div class="statementWrap"><div class="statement" role="region" aria-label="Project description">${w.description}</div></div>` : ""}</div></section>
  ${gallery ? `<section class="a-window prints">${bar("Images (" + w.images.length + ")")}<div>${gallery}</div></section>` : ""}
@@ -492,6 +573,7 @@ function exhibit(w) {
  </article>
  <nav class="studioBar"><a href="${back}">← ${artView === "index" ? "Index" : "Desktop"}</a><div><a href="${url(prev)}" aria-label="Previous project">◀</a> ${n + 1} / ${sequence.length} <a href="${url(next)}" aria-label="Next project">▶</a></div></nav>`;
   main.insertAdjacentHTML("afterbegin", viewSwitch());
+  if (navigatePhotos) photoNavigator(main.querySelector(".photoNavigator"), w);
   addStatementBar(main.querySelector(".studio .statement"));
   let z = 1;
   for (const pane of main.querySelectorAll(".a-window")) {

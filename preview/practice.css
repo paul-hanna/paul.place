@@ -1785,7 +1785,7 @@ body.d8 {
 }
 
 /* Art desktop and file windows */
-.artworkLab.v1 main {
+.artworkLab.v1 main, .artworkLab.v1 #viewer {
   --system-font: Tahoma, "MS Sans Serif", Geneva, Arial, sans-serif;
   --raised: inset 1px 1px white, inset -1px -1px #101010,
     inset 2px 2px #dfdfdf, inset -2px -2px #808080;
@@ -1920,4 +1920,102 @@ body.d8 {
   .artDesk .a-desk {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Photo viewer */
+.studioPage .studio:has(.photoNavigator) {
+  grid-template-columns: minmax(270px, 1fr) minmax(0, 1.55fr);
+}
+.studioPage .monitor.photoNavigator {
+  width: 100%;
+}
+.photoNavigator .displayWork {
+  cursor: zoom-in;
+  background: #222;
+  box-shadow: var(--pressed);
+}
+.studioPage .photoNavigator .displayWork img {
+  width: 100%;
+  height: clamp(240px, 100svh - var(--mast) - 310px, 61svh);
+  padding: 2px;
+}
+.photoTools, .photoControls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.photoTools {
+  justify-content: space-between;
+  padding: 5px 2px;
+}
+.artworkLab .photoTools button, #viewer .photoControls button {
+  background: silver;
+  color: black;
+  box-shadow: var(--raised);
+  font: 13px var(--system-font);
+  border: 0;
+  padding: 0 12px;
+  min-height: 32px;
+  min-width: 38px;
+  cursor: pointer;
+}
+.photoControls output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  min-width: 68px;
+}
+.photoStrip {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  gap: 3px;
+  background: white;
+  box-shadow: var(--pressed);
+  padding: 5px;
+}
+.artworkLab .photoStrip button {
+  flex: 1 0 44px;
+  min-width: 0;
+  padding: 3px;
+  height: clamp(58px, 9svh, 96px);
+}
+.photoStrip img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.artworkLab .photoStrip button[aria-pressed="true"] {
+  background: navy;
+}
+.artworkLab .photoStrip button:focus-visible {
+  outline: 1px dotted black;
+  outline-offset: 1px;
+}
+#viewer .largePhoto {
+  height: 76dvh;
+  max-width: 100%;
+}
+#viewer .photoControls {
+  margin: 8px auto 0;
+  width: fit-content;
+  background: silver;
+  padding: 4px;
+  color: black;
+  font: 13px var(--system-font);
+}
+.artworkLab .photoTools button:active, #viewer .photoControls button:active {
+  box-shadow: var(--pressed);
+}
+@media (max-width: 760px) {
+  .studioPage .photoNavigator .displayWork img {
+    height: min(105vw, 48svh);
+  }
+  .artworkLab .photoTools button, #viewer .photoControls button {
+    min-height: 42px;
+    min-width: 44px;
+  }
+}
+.photoNavigator .displayWork, #viewer .largePhoto {
+  touch-action: pan-y pinch-zoom;
 }
