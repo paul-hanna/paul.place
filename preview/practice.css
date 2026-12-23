@@ -930,6 +930,12 @@ body.d8 {
   gap: 16px;
   padding: 8px 0;
 }
+.titles .newTabIcon {
+  display: inline-block;
+  width: .73em;
+  height: .73em;
+  vertical-align: baseline;
+}
 .titles section a small { display: none; }
 @media (min-width: 761px) {
   .titles section a {

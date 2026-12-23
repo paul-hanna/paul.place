@@ -222,13 +222,18 @@ function contents() {
         `<button aria-pressed="${i === 0}" data-category="${i}">${g.title}</button>`,
     )
     .join("");
+  const newTabIcon = `&nbsp;<svg class="newTabIcon" role="img" aria-label="Opens in a new tab" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
+    <title>Opens in a new tab</title>
+    <path d="M7 3H2v11h11V9M7 9l7-7M9 2h5v5"/>
+  </svg>`;
   const entries = order
     .map((i) => {
       const group = groups[i];
       const links = group.children
         .map((w) => {
           const detail = w.sub || (w.link?.startsWith("https://support.google.com/youtube/") ? "YouTube Help" : "");
-          const row = `<span>${safe(w.title)}${w._slug ? "" : " ↗"}</span><small>${safe(detail)}</small>`;
+          const icon = w._slug ? "" : group.external ? newTabIcon : " ↗";
+          const row = `<span>${safe(w.title)}${icon}</span><small>${safe(detail)}</small>`;
           return w._slug
             ? link(w, row)
             : `<a href="${w.link}" target="_blank" rel="noopener">${row}</a>`;
