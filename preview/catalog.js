@@ -669,7 +669,7 @@ const catalog = {
         "image": "images/works/america-kept-its-word.png",
         "sub": "2024",
         "_slug": "america-kept-its-word",
-        "description": "<p>Accounts of abuse set against news footage of an Iraqi prison.</p>"
+        "description": "<p>Archival footage and accounts from Abu Ghraib.</p>"
       },
       {
         "title": "Can We Bring Them Back",

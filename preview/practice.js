@@ -862,7 +862,7 @@ function directory() {
     ],
     "america-kept-its-word": [
       "Archival video",
-      "Accounts of abuse set against news footage of an Iraqi prison.",
+      "Archival footage and accounts from Abu Ghraib.",
     ],
     "can-we-bring-them-back": [
       "Video art",
