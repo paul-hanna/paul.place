@@ -1,0 +1,854 @@
+const campaign = catalog.film.items.find((w) => w._slug === "vellum-campaign-shoot");
+const selectedFilms = [
+  ...[1, 2, 0, 3, 5, 7, 6, 9].map((i) => works[i]),
+  { ...campaign, type: "Photography", src: "../" + campaign.image },
+];
+const films = [
+  ...catalog.film.items,
+  ...selectedFilms.filter(
+    (w) => !catalog.film.items.some((f) => f._slug === w._slug),
+  ),
+]
+  .map(
+    (w) =>
+      selectedFilms.find((f) => f._slug === w._slug) || {
+        ...w,
+        src: "../" + w.image,
+      },
+  )
+  .sort((a, b) => (b.year || 0) - (a.year || 0));
+let filmIndex = false;
+let filmList = films;
+function filmNav() {
+  return `<nav class="viewSwitch filmViews" aria-label="Film view"><a href="#film" ${!filmIndex ? 'aria-current="page"' : ""}>Selected</a><a href="#film/index" ${filmIndex ? 'aria-current="page"' : ""}>All work <sup>${films.length}</sup></a></nav>`;
+}
+// Keep the visible order, the filters and project-to-project navigation in sync.
+function collectionFilters(groups, label, update) {
+  const controls = document.createElement("div");
+  controls.className = "mediumFilters";
+  controls.setAttribute("role", "group");
+  controls.setAttribute("aria-label", label);
+  const buttons = ["All", ...groups.map((g) => g.name)].map((name, i) => {
+    const button = document.createElement("button");
+    button.textContent = name;
+    button.setAttribute("aria-pressed", String(i === 0));
+    button.onclick = () => {
+      buttons.forEach((b) =>
+        b.setAttribute("aria-pressed", String(b === button)),
+      );
+      update(groups[i - 1]);
+      scrollTo(0, 0);
+    };
+    controls.append(button);
+    return button;
+  });
+  main.querySelector(".viewSwitch").append(controls);
+}
+function filmDirectory() {
+  const groups = ["Commercial", "Music videos", "Films", "Photography"].map(
+    (name) => ({ name, items: [] }),
+  );
+  for (const w of films) {
+    const i = w.tags.includes("Music Video")
+      ? 1
+      : w.tags.includes("Commercial")
+        ? 0
+        : w.tags.includes("Photography")
+          ? 3
+          : 2;
+    groups[i].items.push(w);
+  }
+  const ordered = groups.flatMap((g) => g.items);
+  filmList = ordered;
+  const thumb = (w) =>
+    w.src.startsWith("../images/works/")
+      ? w.src.replace("/works/", "/thumbs/").replace(/\.[^.]+$/, ".webp")
+      : w.src;
+  const credit = (w) => {
+    const roles = w.roles?.join(", ");
+    if (w.episodes) return `${roles}, ${w.episodes} episodes`;
+    return [w.client, roles].filter(Boolean).join(" · ") || w.sub.split(" · ")[0];
+  };
+  const rows = groups
+    .map(
+      (g) =>
+        `<section><h2>${g.name} <sup>${g.items.length}</sup></h2>${g.items.map((w) => `<a href="${url(w)}">${img(thumb(w))}<span>${safe(w.title)}<small>${safe(credit(w))}</small></span><time>${w.year || ""}</time></a>`).join("")}</section>`,
+    )
+    .join("");
+  main.innerHTML =
+    filmNav() +
+    `<div class="filmLibrary"><div class="filmRows">${rows}</div><a class="previewStill" tabindex="-1" aria-hidden="true"></a></div>`;
+  const preview = main.querySelector(".previewStill");
+  const links = [...main.querySelectorAll(".filmRows a")];
+  const sections = main.querySelectorAll(".filmRows section");
+  let active;
+  function showFilm(w) {
+    if (active === w) return;
+    active = w;
+    const src =
+      w.i === 1
+        ? "../images/works/fallout-gallery-8.png"
+        : w.src.startsWith("../images/thumbs/")
+          ? "../" + w.image
+          : w.src;
+    links.forEach((a, i) => a.classList.toggle("previewing", w === ordered[i]));
+    preview.href = url(w);
+    preview.innerHTML = `<div class="filmFrame">${img(src)}</div><div class="filmCaption"><strong>${safe(w.title)}</strong><p>${safe(w.sub)}</p></div>`;
+  }
+  links.forEach((a, i) => {
+    a.onpointerenter = (e) => {
+      if (e.pointerType === "mouse") showFilm(ordered[i]);
+    };
+    a.onfocus = () => showFilm(ordered[i]);
+  });
+  showFilm(ordered[0]);
+  collectionFilters(groups, "Filter film work", (group) => {
+    sections.forEach((s, i) => (s.hidden = !!group && groups[i] !== group));
+    filmList = group ? group.items : ordered;
+    showFilm(filmList[0]);
+  });
+}
+const blueArt = new URLSearchParams(location.search).get("art") === "blue";
+const artOrder = [
+  "i-know-it-when-i-see-it",
+  "tower-of-babel",
+  "translated",
+  "spectrograms-of-my-mother-at-her-wedding",
+  "notes-from-underground",
+  "waiting-leaving",
+  "dispatch",
+  "news-tomorrow",
+  "placement",
+  "panopticon",
+  "fifth-amendment",
+  "america-kept-its-word",
+];
+const artworks = catalog.multimedia.items
+  .filter((w) => w._slug !== "disposal")
+  .map((w) => ({
+    ...w,
+    src: w.image.endsWith(".gif")
+      ? "../" + w.image
+      : w._slug === artOrder[3]
+        ? "../images/thumbs/spectrograms-of-my-mother-gallery-1.webp"
+        : w.image
+            .replace("images/works/", "../images/thumbs/")
+            .replace(/\.[^.]+$/, ".webp"),
+  }));
+const texts = catalog.writing.items.flatMap((group) =>
+  group.children.map((w) => ({ ...w, category: group.title })),
+);
+const desktopWorks = artOrder.map((id) => artworks.find((t) => t._slug === id));
+const indexLead = [
+  "placement",
+  "waiting-leaving",
+  "dispatch",
+  "notes-from-underground",
+  "translated",
+  "tower-of-babel",
+];
+const indexWorks = [
+  ...indexLead.map((id) => artworks.find((work) => work._slug === id)),
+  ...desktopWorks.filter((work) => !indexLead.includes(work._slug)),
+  ...artworks.filter((t) => !desktopWorks.includes(t)),
+];
+
+let filteredWorks = indexWorks;
+const sections = { film: films, art: artworks, writing: texts };
+const viewer = document.querySelector("#viewer"),
+  panel = document.querySelector("#infoPanel");
+const moreMenu = document.querySelector("#moreMenu");
+const extras = document.querySelector("#extras");
+function closeExtras() {
+  moreMenu.setAttribute("aria-expanded", "false");
+}
+moreMenu.onclick = () =>
+  moreMenu.setAttribute(
+    "aria-expanded",
+    String(moreMenu.getAttribute("aria-expanded") !== "true"),
+  );
+document.addEventListener("click", (event) => {
+  if (event.target === moreMenu) return;
+  if (
+    extras.contains(event.target) &&
+    moreMenu.getAttribute("aria-expanded") === "true"
+  )
+    moreMenu.focus({ preventScroll: true });
+  closeExtras();
+});
+document.addEventListener("focusin", (event) => {
+  if (event.target !== moreMenu && !extras.contains(event.target))
+    closeExtras();
+});
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Escape" &&
+    moreMenu.getAttribute("aria-expanded") === "true"
+  ) {
+    closeExtras();
+    moreMenu.focus();
+  }
+});
+matchMedia("(max-width:760px)").addEventListener("change", closeExtras);
+window.addEventListener("hashchange", closeExtras);
+let design, work, pageKey;
+let artView = "art";
+const tealArt =
+  new URLSearchParams(location.search).get("wallpaper") !== "image";
+function viewSwitch() {
+  return `<nav class="viewSwitch" aria-label="Art view"><a href="#art" ${artView === "art" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12H1V2H13V6M1 5H13"/><rect x="5" y="6" width="12" height="10"/><path d="M5 9H17"/></svg>Desktop</a><a href="#art/index" ${artView === "index" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h4v3H1zm6 0h10v3H7zM1 8h4v3H1zm6 0h10v3H7zM1 14h4v3H1zm6 0h10v3H7z"/></svg>Index</a></nav>`;
+}
+const pages = new Map(),
+  positions = new Map();
+const safe = (value) =>
+  String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+const reserve = new URLSearchParams(location.search).get("writing") === "book";
+let refreshWriting;
+function contents() {
+  const groups = catalog.writing.items;
+  const order = [1, 0, 2, 3];
+  const genres = order.map((i) => groups[i]);
+  const tabs = genres
+    .map(
+      (g, i) =>
+        `<button aria-pressed="${i === 0}" data-category="${i}">${g.title}</button>`,
+    )
+    .join("");
+  const entries = order
+    .map((i) => {
+      const group = groups[i];
+      const links = group.children
+        .map((w) => {
+          const detail = w.sub || (w.link?.startsWith("https://support.google.com/youtube/") ? "YouTube Help" : "");
+          const row = `<span>${safe(w.title)}${w._slug ? "" : " ↗"}</span><small>${safe(detail)}</small>`;
+          return w._slug
+            ? link(w, row)
+            : `<a href="${w.link}" target="_blank" rel="noopener">${row}</a>`;
+        })
+        .join("");
+      const note = group.description ? `<p class="writingNote">${safe(group.description)}</p>` : "";
+      return `<section data-group="${i + 1}"><h2>${group.title}</h2>${note}${links}</section>`;
+    })
+    .join("");
+  main.innerHTML = `<div class="night"><div class="stars" aria-hidden="true"></div>
+ <div class="sky ${reserve ? "" : "newsstand"}">${
+   reserve
+     ? `<button class="angel" aria-label="Open a random piece"><canvas width="480" height="300" aria-hidden="true"></canvas><span>✦ Surprise me! ✦</span></button>`
+     : `<canvas width="530" height="560" aria-hidden="true"></canvas>`
+ }</div>
+ <nav class="genres" aria-label="Writing categories">${tabs}</nav>
+ <div class="library"><div class="reader" hidden><nav aria-label="Reading controls"><a href="#writing">☰ Index</a><button aria-label="Previous piece">◀</button><select aria-label="Choose a piece"></select><button aria-label="Next piece">▶</button></nav><div class="readerBody"><div class="readingPane" role="region" aria-label="Reading pane"><article class="copy"></article></div></div></div><div class="titles">${entries}</div></div></div>`;
+  const stars = main.querySelector(".stars");
+  for (let i = 0; i < 115; i++) {
+    const spark = document.createElement("i");
+    spark.style.cssText = `left:${(i * 61.8034) % 100}%;top:${(i * 39.278 + i * i * 0.963) % 100}%;animation-delay:-${i * 0.39}s;--size:${i % 6 === 0 ? 3 : 1}px`;
+    stars.append(spark);
+  }
+  const night = main.querySelector(".night"),
+    reader = night.querySelector(".reader"),
+    titles = night.querySelector(".titles"),
+    menu = reader.querySelector("select");
+  const all = order.flatMap((i) =>
+    texts.filter((t) => t.category === groups[i].title),
+  );
+  let list,
+    genre,
+    paint,
+    previous,
+    returnY = 0;
+  const readable = () => list.filter((t) => t.body);
+  const tabsList = [...night.querySelectorAll("[data-category]")];
+  const links = [...titles.querySelectorAll("a")];
+  const open = (t) => {
+    if (t === work) scrollTo(0, 0);
+    else if (t.body) location.hash = url(t);
+    else window.open(t.link, "_blank", "noopener");
+  };
+  function shelf() {
+    paint?.(genres, genre, 0);
+  }
+  function indicate(g) {
+    tabsList.forEach((tab, i) => tab.classList.toggle("lit", genres[i] === g));
+  }
+  function filter(g) {
+    genre = g;
+    list = all.filter((t) => t.category === g.title);
+    tabsList.forEach((tab, i) =>
+      tab.setAttribute("aria-pressed", String(genres[i] === g)),
+    );
+    for (const section of titles.children)
+      section.hidden = section.querySelector("h2").textContent !== g.title;
+    shelf();
+  }
+  function choose(g) {
+    filter(g);
+    returnY = 0;
+    if (work) location.hash = "#writing";
+    else scrollTo(0, 0);
+  }
+  tabsList.forEach((tab, i) => {
+    tab.onclick = () => choose(genres[i]);
+    tab.onpointerenter = () => paint?.(genres, genres[i], 0);
+    tab.onpointerleave = shelf;
+  });
+  filter(genres[0]);
+  function step(delta) {
+    const options = readable();
+    open(
+      options[
+        (options.indexOf(work) + delta + options.length) % options.length
+      ],
+    );
+  }
+  reader
+    .querySelectorAll("button")
+    .forEach((btn, i) => (btn.onclick = () => step(i ? 1 : -1)));
+  menu.onchange = () => open(readable()[menu.selectedIndex]);
+  document.addEventListener("keydown", (e) => {
+    if (
+      design !== "writing" ||
+      !work ||
+      viewer.open ||
+      panel.open ||
+      e.target === menu ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey
+    )
+      return;
+    if (e.key === "Escape") location.hash = "#writing";
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft")
+      step(e.key === "ArrowRight" ? 1 : -1);
+  });
+  refreshWriting = () => {
+    if (work && !list.includes(work))
+      filter(genres.find((g) => g.title === work.category));
+    if (work && !previous) returnY = positions.get("writing") || 0;
+    reader.hidden = !work;
+    titles.hidden = !!work;
+    night.classList.toggle("reading", !!work);
+    if (work) {
+      if (
+        document.activeElement !== document.body &&
+        !reader.contains(document.activeElement)
+      )
+        reader.querySelector("nav a").focus({ preventScroll: true });
+      menu.replaceChildren(
+        ...readable().map(
+          (t) => new Option(t.title, t._slug, false, t === work),
+        ),
+      );
+      read(work);
+      const pane = reader.querySelector(".readingPane");
+      pane.scrollTop = 0;
+      reader.querySelector(".statementRail")?.remove();
+      addStatementBar(pane);
+      shelf();
+      scrollTo(0, 0);
+    } else {
+      shelf();
+      if (previous) {
+        scrollTo(0, returnY);
+        if (list.includes(previous) && !reserve)
+          links[all.indexOf(previous)]?.focus({ preventScroll: true });
+      }
+    }
+    previous = work;
+  };
+  if (!reserve) {
+    const canvas = night.querySelector("canvas");
+    import("./rack.js?v=genres").then(({ rack }) => {
+      paint = rack(canvas, indicate, choose);
+      shelf();
+    });
+    return;
+  }
+  const angel = night.querySelector(".angel");
+  angel.onclick = () => {
+    const pieces = readable().length ? readable() : all.filter((w) => w.body);
+    location.hash = url(pieces[Math.floor(Math.random() * pieces.length)]);
+  };
+  const canvas = angel.querySelector("canvas");
+  import("./flying-book.js")
+    .then(({ fly }) => fly(canvas))
+    .catch(() => {
+      const fallback = new Image();
+      fallback.alt = "";
+      fallback.src = matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "flying-book.png"
+        : "flying-book.webp";
+      canvas.replaceWith(fallback);
+    });
+}
+function filmPage(w) {
+  const photos = frames(w);
+  if (w.i === 2) photos.push(photos.shift());
+  // The home page uses lightweight thumbnails. Project posters use the same full-size source.
+  const cover =
+    w.i === 0
+      ? photos.shift()
+      : w.i === 1
+        ? "../images/works/fallout-gallery-8.png"
+        : w.src.startsWith("../images/thumbs/")
+          ? "../" + w.image
+          : w.src;
+  const order = filmIndex ? filmList : selectedFilms;
+  const sequence = order.includes(w) ? order : films;
+  const next = sequence[(sequence.indexOf(w) + 1) % sequence.length];
+  const back =
+    filmIndex || !selectedFilms.includes(w)
+      ? '<a href="#film/index">← All work</a>'
+      : '<a href="#film">← Selected</a>';
+  const heading = `<div class="credits"><h1>${w.title}</h1><p>${w.sub}</p></div>`;
+  const poster = w.link
+    ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener">${img(cover, w.title)}<span class="filmPlay">Visit film website ↗</span></a>`
+    : !w.embed && !w.video
+      ? `<button class="poster" data-photo="${cover}" aria-label="Enlarge photograph">${img(cover)}</button>`
+      : `<button class="poster" data-play aria-label="Watch film — ${safe(w.title)}">
+    ${img(cover)}
+    <span class="filmPlay"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path d="M19 14.5 34 24 19 33.5Z" fill="#171914"/></svg>Watch film</span>
+  </button>`;
+  const end = `<nav class="end">${back}${sequence.length > 1 ? link(next, next.title + " →") : ""}</nav>`;
+  if (w._slug === "geo-certification") {
+    main.innerHTML = `<article class="project">${heading}
+    <figure class="courseFilm">
+     <img src="${cover}" alt="Two speakers in leather chairs facing each other across a small table">
+     <figcaption><div><p>${safe(w.description)}</p></div><a href="${w.link}" target="_blank" rel="noopener">${safe(w.linkLabel)}</a></figcaption>
+    </figure>${end}</article>`;
+    return;
+  }
+  if (!w.embed && !w.video && !w.link) {
+    main.innerHTML = `<article class="project">${heading}<p class="campaignCredit">${safe(w.description)}</p><div class="campaign">${photos.map((src) => `<button data-photo="${src}" aria-label="Enlarge photograph">${img(src)}</button>`).join("")}</div>${end}</article>`;
+    return;
+  }
+  main.innerHTML = issueProject(photos, heading, poster, end, "");
+}
+function renderHome() {
+  if (design === "film") {
+    if (filmIndex) return filmDirectory();
+    main.innerHTML = filmNav() + issue(selectedFilms, "", { selectedLayout: true });
+    return;
+  }
+  if (design === "writing") return contents();
+  if (artView === "index") return directory();
+  const order = desktopWorks;
+  artworkStudy(blueArt ? 3 : 1, null, { order, header: "" });
+  main.insertAdjacentHTML("afterbegin", viewSwitch());
+}
+const chromeTitles = new URLSearchParams(location.search).get("titles") === "chrome";
+function read(w) {
+  main.querySelector(".copy").innerHTML =
+    `<h1 class="${chromeTitles ? "chromeTitle" : ""}"><span>${safe(w.title)}</span></h1><small>${w.sub || w.category}</small>
+ ${w.bodyType === "poetry" ? `<pre>${safe(w.body)}</pre>` : w.body}
+ <a href="#writing">← Index</a>`;
+  if (w.image) {
+    const picture = new Image();
+    picture.className = "writingImage";
+    picture.alt = w.title;
+    picture.src = "../" + w.image;
+    main.querySelector(".copy > small").after(picture);
+  }
+  for (const a of main.querySelectorAll('.copy a[href^="/"]')) {
+    const slug = a.getAttribute("href").slice(1);
+    a.href = texts.some((item) => item._slug === slug)
+      ? "#writing/" + slug
+      : "https://paul.place/" + slug;
+  }
+}
+function exhibit(w) {
+  const playable = w.video || w.embed;
+  const kind = w.link ? "web" : playable ? "movie" : "object";
+  const order = artView === "index" ? filteredWorks : desktopWorks;
+  const sequence = order.includes(w) ? order : indexWorks;
+  const n = sequence.indexOf(w);
+  const prev = sequence[(n + sequence.length - 1) % sequence.length],
+    next = sequence[(n + 1) % sequence.length];
+  const back = artView === "index" ? "#art/index" : "#art";
+  const bar = (name, close = false) =>
+    `<div class="a-title"><span>${name}</span>${close ? `<a href="${back}" aria-label="Close project">×</a>` : ""}</div>`;
+  const poster = img("../" + w.image, w.title);
+  const action = w.link
+    ? `<a class="displayWork" href="${w.link}" target="_blank" rel="noopener">${poster}<span>Open website ↗</span></a>`
+    : `<button class="displayWork" ${playable ? "data-play" : 'data-photo="../' + w.image + '"'}>${poster}<span>${playable ? "▶ Play work" : "Enlarge +"}</span></button>`;
+  const gallery = w.images
+    ?.map(
+      (path, i) =>
+        `<button data-photo="../${path}" aria-label="Enlarge image ${i + 1}">${img("../" + path)}</button>`,
+    )
+    .join("");
+  main.innerHTML = `<article class="studio ${kind}">
+ <section class="a-window monitor">${bar(w.link ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${action}</section>
+ <div class="sideFiles">
+ <section class="a-window notes">${bar("Project info")}<div><h1>${w.title}</h1><p>${w.sub || ""}</p>${w.description ? `<div class="statementWrap"><div class="statement" role="region" aria-label="Project description">${w.description}</div></div>` : ""}</div></section>
+ ${gallery ? `<section class="a-window prints">${bar("Images (" + w.images.length + ")")}<div>${gallery}</div></section>` : ""}
+ </div>
+ </article>
+ <nav class="studioBar"><a href="${back}">← ${artView === "index" ? "Index" : "Desktop"}</a><div><a href="${url(prev)}" aria-label="Previous project">◀</a> ${n + 1} / ${sequence.length} <a href="${url(next)}" aria-label="Next project">▶</a></div></nav>`;
+  main.insertAdjacentHTML("afterbegin", viewSwitch());
+  addStatementBar(main.querySelector(".studio .statement"));
+  let z = 1;
+  for (const pane of main.querySelectorAll(".a-window")) {
+    const grip = pane.querySelector(".a-title");
+    pane.onpointerdown = pane.onfocusin = () => (pane.style.zIndex = ++z);
+    grip.onpointerdown = (e) => {
+      if (e.target.closest("a") || e.button !== 0 || innerWidth <= 760) return;
+      grip.setPointerCapture(e.pointerId);
+      const rect = pane.getBoundingClientRect();
+      const x = parseFloat(pane.style.left) || 0,
+        y = parseFloat(pane.style.top) || 0;
+      const dx = e.clientX - x,
+        dy = e.clientY - y;
+      grip.onpointermove = (ev) => {
+        pane.style.left =
+          Math.max(
+            x - rect.left,
+            Math.min(innerWidth - rect.right + x, ev.clientX - dx),
+          ) + "px";
+        pane.style.top =
+          Math.max(
+            document.querySelector("#mast").offsetHeight - rect.top + y,
+            Math.min(innerHeight - 90 - rect.top + y, ev.clientY - dy),
+          ) + "px";
+      };
+      grip.onlostpointercapture = () => (grip.onpointermove = null);
+    };
+  }
+}
+let statementObserver;
+function addStatementBar(text) {
+  if (!text) return;
+  const rail = document.createElement("div");
+  rail.className = "statementRail";
+  rail.hidden = true;
+  rail.innerHTML = `
+    <button aria-label="Scroll text up">▲</button>
+    <div class="statementTrack"><div class="statementThumb"></div></div>
+    <button aria-label="Scroll text down">▼</button>`;
+  text.after(rail);
+  const [up, track, down] = rail.children;
+  const thumb = track.firstElementChild;
+  const range = () => text.scrollHeight - text.clientHeight;
+  const travel = () => track.clientHeight - thumb.offsetHeight;
+  function sync() {
+    if (!rail.hidden) thumb.style.top = travel() * text.scrollTop / range() + "px";
+  }
+  function measure() {
+    // Test at full width so the bar can't cause its own overflow.
+    rail.hidden = true;
+    text.tabIndex = range() > 0 ? 0 : -1;
+    if (!range()) return;
+    rail.hidden = false;
+    thumb.style.height = 100 * text.clientHeight / text.scrollHeight + "%";
+    sync();
+  }
+  up.onclick = () => text.scrollBy(0, -50);
+  down.onclick = () => text.scrollBy(0, 50);
+  rail.onwheel = (event) => {
+    event.preventDefault();
+    text.scrollBy(0, event.deltaY * (event.deltaMode === 1 ? 25 : 1));
+  };
+  track.onpointerdown = (event) => {
+    if (event.button !== 0) return;
+    if (event.target !== thumb) {
+      const dir = event.clientY < thumb.getBoundingClientRect().top ? -1 : 1;
+      text.scrollBy(0, dir * (text.clientHeight - 25));
+      return;
+    }
+    const start = text.scrollTop, y = event.clientY;
+    thumb.setPointerCapture(event.pointerId);
+    thumb.onpointermove = (e) => {
+      text.scrollTop = start + (e.clientY - y) * range() / travel();
+    };
+    thumb.onlostpointercapture = () => (thumb.onpointermove = null);
+  };
+  text.onscroll = sync;
+  statementObserver = new ResizeObserver(measure);
+  statementObserver.observe(text.parentElement);
+  if (text.querySelector(".copy")) statementObserver.observe(text.firstElementChild);
+  measure();
+}
+function render() {
+  statementObserver?.disconnect();
+  const [section, slug] = location.hash.slice(1).split("/");
+  if (design === "writing" && section === "writing") {
+    if (!work) positions.set("writing", scrollY);
+    work = texts.find((t) => t._slug === slug && t.body);
+    document.title = "Paul Hanna — " + (work?.title || "Writing");
+    refreshWriting();
+    return;
+  }
+  if (design && (!work || design === "writing")) {
+    positions.set(pageKey, scrollY);
+    const fragment = document.createDocumentFragment();
+    fragment.append(...main.childNodes);
+    pages.set(pageKey, fragment);
+  }
+  main.replaceChildren();
+  design = Object.hasOwn(sections, section) ? section : "film";
+  work = slug ? sections[design].find((w) => w._slug === slug) : null;
+  if (design === "art" && !work) artView = slug === "index" ? "index" : "art";
+  if (design === "film" && !work) filmIndex = slug === "index";
+  pageKey =
+    design === "art"
+      ? artView
+      : design === "film" && filmIndex
+        ? "filmIndex"
+        : design;
+  document.body.className = {
+    film: "d8",
+    art: work
+      ? "artworkLab v1 studioPage"
+      : artView === "index"
+        ? "artworkLab v1 artIndex"
+        : blueArt
+          ? "artworkLab v3"
+          : "artworkLab v1 artDesk",
+    writing: "literary websky",
+  }[design];
+  for (const a of document.querySelectorAll("#mast nav a")) {
+    if (a.hash === url()) a.setAttribute("aria-current", "page");
+    else a.removeAttribute("aria-current");
+  }
+  document.title =
+    "Paul Hanna — " +
+    (work?.title ||
+      (pageKey === "index"
+        ? "Art index"
+        : pageKey === "filmIndex"
+          ? "Film index"
+          : "") ||
+      design[0].toUpperCase() + design.slice(1));
+  if (work && design !== "writing") {
+    if (design === "film") filmPage(work);
+    if (design === "art") exhibit(work);
+  } else if (pages.has(pageKey)) {
+    main.append(pages.get(pageKey));
+    pages.delete(pageKey);
+  } else renderHome();
+  if (design === "art" && tealArt) document.body.classList.add("teal");
+  if (design === "writing") refreshWriting();
+  scrollTo(0, work ? 0 : positions.get(pageKey) || 0);
+  const tiles = main.querySelectorAll(
+    ".d8 main > section a,.a-sheet a,.a-desk section,.poster,.pair button,.sequence button,.displayWork",
+  );
+  let count = 0;
+  for (const tile of tiles) {
+    const rect = tile.getBoundingClientRect();
+    tile.style.viewTransitionName =
+      rect.bottom > 0 && rect.top < innerHeight ? "plate-" + count++ : "none";
+  }
+}
+function openPanel(body) {
+  panel.querySelector("div").innerHTML = body;
+  panel.showModal();
+  panel.scrollTop = 0;
+}
+function directory() {
+  const groups = [
+    { name: "Web art", items: indexWorks.filter((w) => w.link) },
+    {
+      name: "Moving image",
+      items: indexWorks
+        .filter((w) => w.embed || w.video || w._slug === "placement")
+        .sort((a, b) => (b.year || 0) - (a.year || 0)),
+    },
+    {
+      name: "Objects & installations",
+      items: indexWorks.filter(
+        (w) => !w.link && !w.embed && !w.video && w._slug !== "placement",
+      ),
+    },
+  ];
+  const labels = {
+    dispatch: [
+      "Interactive storefront",
+    ],
+    "waiting-leaving": [
+      "Web art",
+      "Interactive screenplay",
+    ],
+    "notes-from-underground": [
+      "Web art",
+      "The United States's horrific paper trail from Abu Ghraib.",
+    ],
+    "news-tomorrow": [
+      "Three.js",
+      "A news broadcast for an audience of fish.",
+    ],
+    panopticon: [
+      "Webcam piece",
+      "A surveillance feed from the viewer’s own webcam.",
+    ],
+    "fifth-amendment": [
+      "Three.js",
+      "Across the deposition table from Ghislaine Maxwell.",
+    ],
+    placement: [
+      "Computer vision",
+      "An uninterrupted cropped and sequenced stream composed entirely of product placements.",
+    ],
+    translated: [
+      "Video & sound",
+      "FFMPEG text-to-video translations, OCR, spectrograms, and TTS.",
+    ],
+    "spectrograms-of-my-mother-at-her-wedding": [
+      "Video & sound",
+      "Three variations on a photograph from the family album.",
+    ],
+    locating: [
+      "Unreal Engine film",
+      "A study of scale in a computer-generated landscape.",
+    ],
+    "america-kept-its-word": [
+      "Archival video",
+      "Accounts of abuse set against news footage of an Iraqi prison.",
+    ],
+    "can-we-bring-them-back": [
+      "Video art",
+      "“I cried each time I saw a finch sprawled out in a field…”",
+    ],
+    passage: [
+      "Experimental video",
+      "A corridor seen from several positions at once.",
+    ],
+    "i-know-it-when-i-see-it": [
+      "Sculpture",
+      "A television worn over the head, photographed in a stairwell.",
+    ],
+    "tower-of-babel": [
+      "Interactive installation",
+      "The pidgin languages of New York City, district by district. Exhibited at BRIC during NYC Open Data Week.",
+    ],
+  };
+  function showEntries(items) {
+    filteredWorks = items;
+    index.innerHTML = items
+      .map((w) => {
+        const [kind, detail] = labels[w._slug] || [w.sub, ""];
+        return `<a class="artEntry" href="${url(w)}">
+       <div class="entryPhoto">${img(w.src)}</div>
+       <div class="entryText">
+         <small>${safe(kind)}${w.year ? `<time>${w.year}</time>` : ""}</small>
+         <h2>${safe(w.title)}</h2>
+         <p>${safe(w.blurb || detail)}</p>
+       </div>
+      </a>`;
+      })
+      .join("");
+  }
+  main.innerHTML = viewSwitch() + '<div class="visualIndex"></div>';
+  const index = main.querySelector(".visualIndex");
+  showEntries(indexWorks);
+  collectionFilters(groups, "Filter artworks", (group) =>
+    showEntries(group ? group.items : indexWorks),
+  );
+  index.onkeydown = (e) => {
+    if (
+      !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key) ||
+      e.altKey ||
+      e.ctrlKey ||
+      e.metaKey
+    )
+      return;
+    const vertical = e.key === "ArrowUp" || e.key === "ArrowDown";
+    const sign = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
+    const box = e.target.getBoundingClientRect();
+    let best,
+      score = Infinity;
+    for (const a of index.querySelectorAll("a")) {
+      const r = a.getBoundingClientRect();
+      if (!r.width || a === e.target) continue;
+      const x = (r.left + r.right - box.left - box.right) / 2,
+        y = (r.top + r.bottom - box.top - box.bottom) / 2;
+      const forward = sign * (vertical ? y : x),
+        side = Math.abs(vertical ? x : y);
+      if (forward > 1 && forward + side * 2 < score) {
+        best = a;
+        score = forward + side * 2;
+      }
+    }
+    if (best) {
+      e.preventDefault();
+      best.focus();
+    }
+  };
+}
+function about() {
+  const a = catalog.about;
+  const agent = a.management;
+  const reel = a.links.find((l) => l.label === "Director Reel");
+  const profiles = a.links.filter((l) => l !== reel);
+  openPanel(`
+    <article class="profile">
+      <figure class="polaroid"><img src="paul-polaroid.jpg?v=sdr" alt="Paul Hanna holding a guitar in front of a mirror" width="804" height="976"></figure>
+      <div class="profileText">
+        <h2 id="profileName">Paul <i>Hanna</i></h2>
+        <a class="email" href="mailto:${a.contact}">${a.contact}</a>
+        <p class="bio">${safe(a.bio.replace("director, writer, artist", "director, writer, and artist"))}</p>
+        <section class="agency">
+          <h3>Representation</h3>
+          <p>${agent.name} · ${agent.company}</p>
+          <a href="tel:${agent.phone.replaceAll(" ", "")}">${agent.phone}</a>
+        </section>
+      </div>
+      <nav class="profileLinks" aria-label="Résumé and links">
+        <div><a href="../${a.resume}" target="_blank" rel="noopener">Résumé</a><a href="${reel.href}" target="_blank" rel="noopener">Director Reel</a></div>
+        <div>${profiles.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`).join("")}</div>
+      </nav>
+    </article>`);
+}
+function show(content) {
+  viewer.querySelector("div").innerHTML = content;
+  viewer.showModal();
+}
+viewer.onclose = () => viewer.querySelector("div").replaceChildren();
+document.addEventListener("click", (event) => {
+  const el = event.target.closest("button,a,dialog");
+  if (!el) return;
+  if (el.matches(".close") || event.target.matches("dialog"))
+    el.closest("dialog").close();
+  const data = el.dataset;
+
+  if ("about" in data) about();
+  if (data.photo) show(img(data.photo, work.title));
+  if ("reel" in data)
+    show('<video autoplay playsinline controls src="../reel.mp4"></video>');
+  if ("play" in data) {
+    const w = films.find((item) => item._slug === data.play) || work;
+    if (w.video)
+      show(`<video autoplay controls playsinline src="../${w.video}"></video>`);
+    else {
+      const src = new URL(w.embed);
+      src.searchParams.set("autoplay", "1");
+      show(
+        `<iframe src="${src}" title="${w.title}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`,
+      );
+    }
+  }
+});
+history.scrollRestoration = "manual";
+window.onhashchange = () => {
+  viewer.close();
+  if (location.hash === "#about") {
+    history.replaceState(history.state, "", url(work));
+    about();
+    return;
+  }
+  panel.close();
+  if (
+    !(design === "writing" && location.hash.split("/")[0] === "#writing") &&
+    document.startViewTransition &&
+    !matchMedia("(prefers-reduced-motion: reduce)").matches
+  )
+    document.startViewTransition(render);
+  else render();
+};
+render();
+
+if (location.hash === "#about") {
+  history.replaceState(history.state, "", "#film");
+  about();
+}
