@@ -1783,3 +1783,138 @@ body.d8 {
 @media (forced-colors: active) {
   .chromeTitle span { color: CanvasText; filter: none; -webkit-text-stroke: 0; }
 }
+
+/* Art desktop and file windows */
+.artworkLab.v1 main {
+  --system-font: Tahoma, "MS Sans Serif", Geneva, Arial, sans-serif;
+  --raised: inset 1px 1px white, inset -1px -1px #101010,
+    inset 2px 2px #dfdfdf, inset -2px -2px #808080;
+  --pressed: inset 1px 1px #101010, inset -1px -1px white,
+    inset 2px 2px #808080, inset -2px -2px #dfdfdf;
+  font: 13px/1.3 var(--system-font);
+}
+.artworkLab.v1 .a-window,
+.artworkLab.v1 .artEntry {
+  background: #c0c0c0;
+  box-shadow: var(--raised), 1px 2px #0004;
+}
+.artworkLab.v1 .a-title {
+  padding: 2px 3px;
+  margin: 0 0 2px;
+  background: linear-gradient(90deg, #000080, #096ab0);
+  color: white;
+  font: bold 13px/18px var(--system-font);
+}
+.artworkLab.v1 .a-title::after,
+.artworkLab.v1 .viewSwitch a::after {
+  display: none;
+}
+.artworkLab.v1 .a-title::before,
+.artworkLab.v1 [data-reset]::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  background: url("monitor.svg") center / contain no-repeat;
+}
+.artworkLab.v1 .a-title span {
+  flex: 1;
+}
+.artworkLab.v1 :is(.a-title button, .a-title a, .a-task button, .studioBar a,
+  .displayWork span, .viewSwitch a) {
+  color: black;
+  font-family: var(--system-font);
+  background: #c0c0c0;
+  border: 0;
+  box-shadow: var(--raised);
+  text-decoration: none;
+}
+.artworkLab.v1 .a-title :is(a, button) {
+  font: bold 16px/1 Arial, sans-serif;
+}
+.artworkLab.v1 .a-title button {
+  font-size: 0;
+}
+.artworkLab.v1 .a-title button::before {
+  content: "";
+  width: 8px;
+  height: 2px;
+  margin-top: 7px;
+  background: black;
+}
+.artworkLab.v1 :is(.viewSwitch, .a-task, .studioBar) {
+  background: #c0c0c0;
+  border: 0;
+  box-shadow: inset 0 1px white, inset 0 -1px #808080;
+  padding: 4px 6px;
+  gap: 4px;
+  font: 13px/1.3 var(--system-font);
+  letter-spacing: normal;
+}
+.artworkLab.v1 .viewSwitch a {
+  padding: 0 12px;
+  height: 32px;
+}
+.artworkLab.v1 .viewSwitch a[aria-current] {
+  background: #e0e0e0;
+  font-weight: bold;
+  box-shadow: var(--pressed);
+}
+.artworkLab.v1 [data-reset] {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: bold;
+}
+.artworkLab.v1 :is(.a-title, .a-task, .studioBar, .viewSwitch) :is(a,button):active,
+.artworkLab.v1 .displayWork:active span {
+  box-shadow: var(--pressed);
+}
+.artworkLab.v1 .notes > div + div,
+.artworkLab.v1 .entryPhoto {
+  border: 0;
+  box-shadow: var(--pressed);
+  background: white;
+}
+.artworkLab.v1 .entryText small {
+  font-family: var(--system-font);
+  letter-spacing: normal;
+  color: #000080;
+}
+.artworkLab.v1 .entryText p,
+.artworkLab.v1 .mediumFilters button {
+  color: #161616;
+}
+.artworkLab.v1 .artEntry:is(:hover, :focus-visible) {
+  background: #000080;
+  color: white;
+}
+.artworkLab.v1 .artEntry:is(:hover, :focus-visible) :is(p, small) {
+  color: white;
+}
+@media (max-width: 760px) {
+  .artworkLab.v1 .a-title :is(button, a) {
+    width: 28px;
+    height: 26px;
+  }
+  .artworkLab.v1 .a-title {
+    min-height: 30px;
+  }
+  .artworkLab.v1 :is(.studioBar a, .a-task button, .displayWork span) {
+    padding: 10px 12px;
+  }
+  .artworkLab.v1 .a-title span {
+    white-space: normal;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+  }
+  .artworkLab.v1 .studio.web {
+    gap: 16px;
+  }
+}
+@media (max-width: 359px) {
+  .artDesk .a-desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
