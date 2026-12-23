@@ -632,7 +632,7 @@ function render() {
   if (design === "writing") refreshWriting();
   scrollTo(0, work ? 0 : positions.get(pageKey) || 0);
   const tiles = main.querySelectorAll(
-    ".d8 main > section a,.a-sheet a,.a-desk section,.poster,.pair button,.sequence button,.displayWork",
+    ".a-sheet a,.a-desk section,.displayWork",
   );
   let count = 0;
   for (const tile of tiles) {
@@ -829,6 +829,17 @@ document.addEventListener("click", (event) => {
     }
   }
 });
+// Match only the selected film and its poster, using the current scroll position.
+function filmTransitionTarget(hash) {
+  if (design !== "film" || filmIndex) return;
+  const target = work
+    ? main.querySelector(".poster, .campaign button")
+    : [...main.querySelectorAll("section a")].find(a => a.hash === hash);
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  if (rect.bottom > 0 && rect.top < innerHeight) return target;
+}
+
 history.scrollRestoration = "manual";
 window.onhashchange = () => {
   viewer.close();
@@ -842,9 +853,28 @@ window.onhashchange = () => {
     !(design === "writing" && location.hash.split("/")[0] === "#writing") &&
     document.startViewTransition &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
-  )
-    document.startViewTransition(render);
-  else render();
+  ) {
+    const hash = location.hash;
+    const opening = !work && hash.startsWith("#film/") && hash !== "#film/index";
+    const closing = work && hash === "#film";
+    const from = (opening || closing) && filmTransitionTarget(hash);
+    if (!from) {
+      document.startViewTransition(render);
+      return;
+    }
+    const filmHash = opening ? hash : url(work);
+    from.style.viewTransitionName = "selected-film";
+    let to;
+    const transition = document.startViewTransition(() => {
+      from.style.removeProperty("view-transition-name");
+      render();
+      to = filmTransitionTarget(filmHash);
+      if (to) to.style.viewTransitionName = "selected-film";
+    });
+    transition.finished.finally(() => {
+      to?.style.removeProperty("view-transition-name");
+    });
+  } else render();
 };
 render();
 
