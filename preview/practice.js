@@ -676,7 +676,7 @@ function directory() {
     ],
     "news-tomorrow": [
       "Three.js",
-      "A news broadcast for an audience of fish.",
+      "A speculative news broadcast for an audience of fish.",
     ],
     panopticon: [
       "Webcam piece",

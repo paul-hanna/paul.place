@@ -560,7 +560,7 @@ const catalog = {
         "image": "images/works/news-tomorrow.png",
         "year": 2025,
         "_slug": "news-tomorrow",
-        "description": "<p>A news broadcast for an audience of fish.</p>"
+        "description": "<p>A speculative news broadcast for an audience of fish.</p>"
       },
       {
         "title": "Panopticon",
