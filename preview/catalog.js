@@ -599,7 +599,7 @@ const catalog = {
         "image": "images/works/ghislaine.png",
         "year": 2026,
         "_slug": "fifth-amendment",
-        "description": "<p>From the near side of the deposition table, a bottle of water and a few sheets of paper are within reach. The only action available is a click. Across the table, a digital Ghislaine Maxwell invokes her right to remain silent.</p>"
+        "description": "<p>Across the deposition table from Ghislaine Maxwell.</p>"
       },
       {
         "title": "Spectrograms of my mother at her wedding",
