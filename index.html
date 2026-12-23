@@ -1,29 +1,21 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-live>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Paul Hanna — Director, writer, artist | paul.place</title>
-
-<!-- Google tag (gtag.js) -->
+<base href="/preview/">
+<title>Paul Hanna — Film, Art &amp; Writing</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RD0WKDV1GD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-RD0WKDV1GD');
-</script>
-
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RD0WKDV1GD');</script>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type":   "Person",
-  "name":    "Paul Hanna",
-  "jobTitle":"Director, writer, artist",
-  "url":     "https://paul.place",
-  "@id":     "https://paul.place#paulhanna",
-  "image":   "https://paul.place/images/og-image.png",
+  "@type": "Person",
+  "name": "Paul Hanna",
+  "jobTitle": "Director, writer, artist",
+  "url": "https://paul.place",
+  "@id": "https://paul.place#paulhanna",
+  "image": "https://paul.place/images/vellum-share.jpg",
   "sameAs": [
     "https://www.linkedin.com/in/paulhanna361/",
     "https://github.com/paul-hanna",
@@ -52,96 +44,71 @@
 }
 </script>
 
-
-<!-- SEO & Social -->
-<meta name="description" content="Paul Hanna — director, writer, artist based in NYC. Film, multimedia, and writing.">
+<meta name="description" content="paul’s place">
 <meta name="author" content="Paul Hanna">
 <meta name="theme-color" content="#F8F7F4">
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://paul.place/">
 <link rel="alternate" type="application/rss+xml" title="Paul Hanna — Journal" href="https://paul.place/feed.xml">
-
-<!-- Open Graph -->
-<meta property="og:title" content="Paul’s Place">
-<meta property="og:description" content="Film, writing, multimedia, and one very good frog.">
+<meta property="og:title" content="Paul Hanna — Film, Art &amp; Writing">
+<meta property="og:description" content="paul’s place">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://paul.place/">
 <meta property="og:site_name" content="paul.place">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://paul.place/images/frog-link-preview.png">
-<meta property="og:image:alt" content="A bright green pixel-art frog on a lavender background">
+<meta property="og:image" content="https://paul.place/images/vellum-share.jpg">
+<meta property="og:image:alt" content="Paul Hanna — Film, Art &amp; Writing">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-
-<!-- Twitter Card -->
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Paul’s Place">
-<meta name="twitter:description" content="Film, writing, multimedia, and one very good frog.">
-<meta name="twitter:image" content="https://paul.place/images/frog-link-preview.png">
-<meta name="twitter:image:alt" content="A bright green pixel-art frog on a lavender background">
+<meta name="twitter:title" content="Paul Hanna — Film, Art &amp; Writing">
+<meta name="twitter:description" content="paul’s place">
+<meta name="twitter:image" content="https://paul.place/images/vellum-share.jpg">
 <meta name="twitter:site" content="@paullhanna">
 <meta name="twitter:creator" content="@paullhanna">
-
-<!-- Favicon -->
-<link rel="icon" href="frog_favicon.gif" type="image/gif">
-<link rel="apple-touch-icon" href="frog_favicon.gif">
-
-<!-- Stylesheet -->
-<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="/frog_favicon.gif" type="image/gif">
+<link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="issue.css" />
+    <link rel="stylesheet" href="artwork.css?v=drag" />
+    <link rel="stylesheet" href="practice.css?v=launch" />
+    <script defer src="catalog.js?v=vellumfirst"></script>
+    <script defer src="selection.js?v=launch"></script>
+    <script defer src="issue.js?v=table"></script>
+    <script defer src="artwork.js?v=art13"></script>
+    <script defer src="practice.js?v=launch"></script>
 </head>
 <body>
-
-<!-- Home: light landing — name/nav/frog left, framed reel right -->
-<div class="home" id="home-ui">
-  <aside class="home-side">
-    <div class="home-head">
-      <h1 class="home-name">Paul Hanna</h1>
-      <div class="home-tag">Director, writer, artist</div>
-      <nav class="home-nav" aria-label="Sections">
-        <a class="nav-label" id="nav-film" href="/film" data-section="film">Film</a>
-        <a class="nav-label" id="nav-multimedia" href="/multimedia" data-section="multimedia">Multimedia</a>
-        <a class="nav-label" id="nav-writing" href="/writing" data-section="writing">Writing</a>
-        <a class="nav-label" id="nav-about" href="/about" data-section="about">About</a>
-      </nav>
-    </div>
-    <div class="home-frog" id="frog-slot" aria-hidden="true"></div>
-    <footer class="home-foot">
-      <div class="home-foot-block">
-        <div class="home-foot-label">Representation</div>
-        <div>Shelby Eggers &middot; Lit Entertainment Group</div>
-        <a href="tel:+13109887700">+1 310 988 7700</a>
-      </div>
-      <div class="home-foot-block">
-        <div class="home-foot-label">Contact</div>
-        <a href="mailto:paul@paul.place">paul@paul.place</a>
-      </div>
-      <div class="home-foot-loc">NYC — 2026</div>
-    </footer>
-  </aside>
-  <main class="home-stage">
-    <button class="home-reel" id="reel-link" aria-label="Watch the director reel with sound">
-      <video id="reel-video" src="reel.mp4" loop muted playsinline autoplay preload="metadata" crossorigin="anonymous"></video>
-    </button>
-  </main>
+<noscript>
+<div style="max-width:680px;margin:2rem auto;padding:1rem;font-family:system-ui,sans-serif;color:#1a1a1a">
+<h1>Paul Hanna</h1><a href="/film">Film</a> · <a href="/multimedia">Art</a> · <a href="/writing">Writing</a> · <a href="/about">About</a> · <a href="/reel">Reel</a>
+<hr style="margin:2rem 0;border:none;border-top:1px solid #ccc">
+<p><a href="/">← paul.place</a></p>
 </div>
-
-<!-- Scripts -->
-<!-- SPA routing: decode redirect from 404.html back to clean URL -->
-<script>
-  (function(l) {
-    if (l.search[1] === '/') {
-      var decoded = l.search.slice(1).split('&').map(function(s) {
-        return s.replace(/~and~/g, '&');
-      }).join('?');
-      window.history.replaceState(null, null,
-        l.pathname.slice(0, -1) + decoded + l.hash
-      );
-    }
-  }(window.location));
-</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-<script src="js/main.js"></script>
+</noscript>
+<header id="mast">
+      <a href="/" class="signature">Paul <i>Hanna</i></a>
+      <nav aria-label="Practice">
+        <a href="/film">Film</a><a href="/multimedia">Art</a
+        ><a href="/writing">Writing</a>
+      </nav>
+      <button
+        id="moreMenu"
+        aria-label="More options"
+        aria-expanded="false"
+        aria-controls="extras"
+      ></button>
+      <div id="extras">
+        <button data-reel>Reel</button><button data-about>About</button>
+      </div>
+    </header>
+    <main></main>
+    <dialog id="viewer">
+      <button class="close">Close ×</button>
+      <div></div>
+    </dialog>
+    <dialog id="infoPanel" aria-labelledby="profileName">
+      <button class="close">Close ×</button>
+      <div></div>
+    </dialog>
 </body>
 </html>

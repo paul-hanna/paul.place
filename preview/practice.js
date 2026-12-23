@@ -20,7 +20,7 @@ const films = [
 let filmIndex = false;
 let filmList = films;
 function filmNav() {
-  return `<nav class="viewSwitch filmViews" aria-label="Film view"><a href="#film" ${!filmIndex ? 'aria-current="page"' : ""}>Selected</a><a href="#film/index" ${filmIndex ? 'aria-current="page"' : ""}>All work <sup>${films.length}</sup></a></nav>`;
+  return `<nav class="viewSwitch filmViews" aria-label="Film view"><a href="${pageLink("film")}" ${!filmIndex ? 'aria-current="page"' : ""}>Selected</a><a href="${pageLink("film", "index")}" ${filmIndex ? 'aria-current="page"' : ""}>All work <sup>${films.length}</sup></a></nav>`;
 }
 // Keep the visible order, the filters and project-to-project navigation in sync.
 function collectionFilters(groups, label, update) {
@@ -200,7 +200,7 @@ let artView = "art";
 const tealArt =
   new URLSearchParams(location.search).get("wallpaper") !== "image";
 function viewSwitch() {
-  return `<nav class="viewSwitch" aria-label="Art view"><a href="#art" ${artView === "art" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12H1V2H13V6M1 5H13"/><rect x="5" y="6" width="12" height="10"/><path d="M5 9H17"/></svg>Desktop</a><a href="#art/index" ${artView === "index" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h4v3H1zm6 0h10v3H7zM1 8h4v3H1zm6 0h10v3H7zM1 14h4v3H1zm6 0h10v3H7z"/></svg>Index</a></nav>`;
+  return `<nav class="viewSwitch" aria-label="Art view"><a href="${pageLink("art")}" ${artView === "art" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12H1V2H13V6M1 5H13"/><rect x="5" y="6" width="12" height="10"/><path d="M5 9H17"/></svg>Desktop</a><a href="${pageLink("art", "index")}" ${artView === "index" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h4v3H1zm6 0h10v3H7zM1 8h4v3H1zm6 0h10v3H7zM1 14h4v3H1zm6 0h10v3H7z"/></svg>Index</a></nav>`;
 }
 const pages = new Map(),
   positions = new Map();
@@ -250,7 +250,7 @@ function contents() {
      : `<canvas width="530" height="560" aria-hidden="true"></canvas>`
  }</div>
  <nav class="genres" aria-label="Writing categories">${tabs}</nav>
- <div class="library"><div class="reader" hidden><nav aria-label="Reading controls"><a href="#writing">☰ Index</a><button aria-label="Previous piece">◀</button><select aria-label="Choose a piece"></select><button aria-label="Next piece">▶</button></nav><div class="readerBody"><div class="readingPane" role="region" aria-label="Reading pane"><article class="copy"></article></div></div></div><div class="titles">${entries}</div>
+ <div class="library"><div class="reader" hidden><nav aria-label="Reading controls"><a href="${pageLink("writing")}">☰ Index</a><button aria-label="Previous piece">◀</button><select aria-label="Choose a piece"></select><button aria-label="Next piece">▶</button></nav><div class="readerBody"><div class="readingPane" role="region" aria-label="Reading pane"><article class="copy"></article></div></div></div><div class="titles">${entries}</div>
  </div>
  <footer class="writingFooter">
    <span aria-hidden="true">✦</span>
@@ -280,7 +280,7 @@ function contents() {
   const links = [...titles.querySelectorAll("a")];
   const open = (t) => {
     if (t === work) scrollTo(0, 0);
-    else if (t.body) location.hash = url(t);
+    else if (t.body) navigate(url(t));
     else window.open(t.link, "_blank", "noopener");
   };
   function shelf() {
@@ -302,7 +302,8 @@ function contents() {
   function choose(g) {
     filter(g);
     returnY = 0;
-    if (work) location.hash = "#writing";
+    if (directLinks) navigate("/writing/#" + g._slug);
+    else if (work) navigate("#writing");
     else scrollTo(0, 0);
   }
   tabsList.forEach((tab, i) => {
@@ -335,11 +336,15 @@ function contents() {
       e.metaKey
     )
       return;
-    if (e.key === "Escape") location.hash = "#writing";
+    if (e.key === "Escape") navigate(pageLink("writing"));
     if (e.key === "ArrowRight" || e.key === "ArrowLeft")
       step(e.key === "ArrowRight" ? 1 : -1);
   });
   refreshWriting = () => {
+    if (directLinks && !work) {
+      const category = genres.find(g => "#" + g._slug === location.hash);
+      if (category) filter(category);
+    }
     if (work && !list.includes(work))
       filter(genres.find((g) => g.title === work.category));
     if (work && !previous) returnY = positions.get("writing") || 0;
@@ -385,7 +390,7 @@ function contents() {
   const angel = night.querySelector(".angel");
   angel.onclick = () => {
     const pieces = readable().length ? readable() : all.filter((w) => w.body);
-    location.hash = url(pieces[Math.floor(Math.random() * pieces.length)]);
+    navigate(url(pieces[Math.floor(Math.random() * pieces.length)]));
   };
   const canvas = angel.querySelector("canvas");
   import("./flying-book.js")
@@ -416,8 +421,8 @@ function filmPage(w) {
   const next = sequence[(sequence.indexOf(w) + 1) % sequence.length];
   const back =
     filmIndex || !selectedFilms.includes(w)
-      ? '<a href="#film/index">← All work</a>'
-      : '<a href="#film">← Selected</a>';
+      ? `<a href="${pageLink("film", "index")}">← All work</a>`
+      : `<a href="${pageLink("film")}">← Selected</a>`;
   const heading = `<div class="credits"><h1>${w.title}</h1><p>${w.sub}</p></div>`;
   const poster = w.link
     ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener">${img(cover, w.title)}<span class="filmPlay">Visit film website ↗</span></a>`
@@ -459,7 +464,7 @@ function read(w) {
   main.querySelector(".copy").innerHTML =
     `<h1 class="${chromeTitles ? "chromeTitle" : ""}"><span>${safe(w.title)}</span></h1><small>${w.sub || w.category}</small>
  ${w.bodyType === "poetry" ? `<pre>${safe(w.body)}</pre>` : w.body}
- <a href="#writing">← Index</a>`;
+ <a href="${pageLink("writing")}">← Index</a>`;
   if (w.image) {
     const picture = new Image();
     picture.className = "writingImage";
@@ -470,7 +475,7 @@ function read(w) {
   for (const a of main.querySelectorAll('.copy a[href^="/"]')) {
     const slug = a.getAttribute("href").slice(1);
     a.href = texts.some((item) => item._slug === slug)
-      ? "#writing/" + slug
+      ? pageLink("writing", slug)
       : "https://paul.place/" + slug;
   }
 }
@@ -562,7 +567,7 @@ function exhibit(w) {
   const n = sequence.indexOf(w);
   const prev = sequence[(n + sequence.length - 1) % sequence.length],
     next = sequence[(n + 1) % sequence.length];
-  const back = artView === "index" ? "#art/index" : "#art";
+  const back = pageLink("art", artView === "index" ? "index" : null);
   const bar = (name, close = false) =>
     `<div class="a-title"><span>${name}</span>${close ? `<a href="${back}" aria-label="Close project">×</a>` : ""}</div>`;
   const poster = img("../" + w.image, w.title);
@@ -670,7 +675,7 @@ function addStatementBar(text) {
 }
 function render() {
   statementObserver?.disconnect();
-  const [section, slug] = location.hash.slice(1).split("/");
+  const [section, slug] = currentRoute().slice(1).split("/");
   if (design === "writing" && section === "writing") {
     if (!work) positions.set("writing", scrollY);
     work = texts.find((t) => t._slug === slug && t.body);
@@ -707,7 +712,7 @@ function render() {
     writing: "literary websky",
   }[design];
   for (const a of document.querySelectorAll("#mast nav a")) {
-    if (a.hash === url()) a.setAttribute("aria-current", "page");
+    if (a.getAttribute("href") === url()) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
   document.title =
@@ -924,11 +929,11 @@ function projectTransitionTarget(hash) {
   if (design === "film" && !filmIndex) {
     target = work
       ? main.querySelector(".poster, .campaign button")
-      : [...main.querySelectorAll("section a")].find(a => a.hash === hash);
+      : [...main.querySelectorAll("section a")].find(a => a.getAttribute("href") === hash);
   } else if (design === "art") {
     const link = work
       ? main.querySelector(".displayWork")
-      : [...main.querySelectorAll(".a-desk a, .a-sheet a, .artEntry")].find(a => a.hash === hash);
+      : [...main.querySelectorAll(".a-desk a, .a-sheet a, .artEntry")].find(a => a.getAttribute("href") === hash);
     target = link?.querySelector("img");
   }
   if (!target) return;
@@ -936,8 +941,36 @@ function projectTransitionTarget(hash) {
   if (rect.bottom > 0 && rect.top < innerHeight) return target;
 }
 
+// The shared preview keeps hash links. Published pages retain their original slugs.
+const routes = new Map([["", "#film"], ["film", "#film"], ["multimedia", "#art"],
+  ["writing", "#writing"], ["about", "#about"], ["reel", "#reel"]]);
+for (const [key, entries] of Object.entries(sections)) {
+  for (const entry of entries) {
+    if (entry._slug) routes.set(entry._slug, "#" + key + "/" + entry._slug);
+  }
+}
+function pageSlug(pathname) {
+  return pathname.replace(/^\//, "").replace(/(?:\/|^)index\.html$/, "").replace(/\/$/, "");
+}
+function currentRoute() {
+  if (!directLinks) return location.hash;
+  const slug = pageSlug(location.pathname);
+  if (!slug && location.hash) return location.hash;
+  const route = routes.get(slug) || "#film";
+  return location.hash === "#index" ? route + "/index" : route;
+}
+function navigate(href) {
+  if (!directLinks) {
+    location.hash = href;
+    return;
+  }
+  if (location.pathname + location.hash === href) return;
+  history.pushState(null, "", href);
+  changePage();
+}
 history.scrollRestoration = "manual";
-window.onhashchange = () => {
+function changePage() {
+  closeExtras();
   viewer.close();
   if (location.hash === "#about") {
     history.replaceState(history.state, "", url(work));
@@ -946,14 +979,15 @@ window.onhashchange = () => {
   }
   panel.close();
   if (
-    !(design === "writing" && location.hash.split("/")[0] === "#writing") &&
+    !(design === "writing" && currentRoute().split("/")[0] === "#writing") &&
     document.startViewTransition &&
     !matchMedia("(prefers-reduced-motion: reduce)").matches
   ) {
-    const hash = location.hash;
-    const opening = !work && hash.startsWith(url() + "/") && hash !== url() + "/index";
-    const closing = work && (hash === url() || hash === url() + "/index");
-    const from = (opening || closing) && projectTransitionTarget(hash);
+    const [section, slug] = currentRoute().slice(1).split("/");
+    const opening = !work && slug && slug !== "index";
+    const closing = work && (!slug || slug === "index");
+    const hash = pageLink(section, slug);
+    const from = section === design && (opening || closing) && projectTransitionTarget(hash);
     if (!from) {
       document.startViewTransition(render);
       return;
@@ -971,10 +1005,32 @@ window.onhashchange = () => {
       to?.style.removeProperty("view-transition-name");
     });
   } else render();
-};
+}
+
+if (directLinks) {
+  // Let modified clicks, downloads, and links to standalone pages stay native.
+  document.addEventListener("click", event => {
+    const anchor = event.target.closest("a");
+    if (!anchor || event.defaultPrevented || event.button || event.metaKey ||
+        event.ctrlKey || event.shiftKey || event.altKey || anchor.target ||
+        anchor.hasAttribute("download") || anchor.origin !== location.origin ||
+        !routes.has(pageSlug(anchor.pathname)) || anchor.search) return;
+    event.preventDefault();
+    navigate(anchor.pathname + anchor.hash);
+  });
+  window.addEventListener("popstate", changePage);
+} else {
+  window.addEventListener("hashchange", changePage);
+}
 render();
 
-if (location.hash === "#about") {
-  history.replaceState(history.state, "", "#film");
-  about();
+const initialRoute = currentRoute();
+if (initialRoute === "#about" || initialRoute === "#reel") {
+  const dialog = initialRoute === "#about" ? panel : viewer;
+  if (!directLinks) history.replaceState(null, "", "#film");
+  else dialog.addEventListener("close", () => {
+    if (currentRoute() === initialRoute) history.replaceState(null, "", "/");
+  }, { once: true });
+  if (initialRoute === "#about") about();
+  else document.querySelector("#mast [data-reel]").click();
 }

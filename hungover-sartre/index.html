@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-live>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<base href="/">
+<base href="/preview/">
 <title>Hungover Sartre — Paul Hanna</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RD0WKDV1GD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RD0WKDV1GD');</script>
@@ -15,7 +15,7 @@
   "jobTitle": "Director, writer, artist",
   "url": "https://paul.place",
   "@id": "https://paul.place#paulhanna",
-  "image": "https://paul.place/images/og-image.png",
+  "image": "https://paul.place/images/vellum-share.jpg",
   "sameAs": [
     "https://www.linkedin.com/in/paulhanna361/",
     "https://github.com/paul-hanna",
@@ -57,7 +57,7 @@
   "inLanguage": "en",
   "headline": "Hungover Sartre",
   "description": "I had put off reading Sartre’s Existentialism is a Humanism for quite some time. Perhaps I owe that to the following Google Books review posted by a Timothy Proffitt, which reads, in its entirety: “Sartre stays in the realm of obscurity, his credence of ‘Existence before Essence’ is just the flip...",
-  "image": "https://paul.place/images/og-image.png",
+  "image": "https://paul.place/images/vellum-share.jpg",
   "articleBody": "I had put off reading Sartre’s Existentialism is a Humanism for quite some time. Perhaps I owe that to the following Google Books review posted by a Timothy Proffitt, which reads, in its entirety: “Sartre stays in the realm of obscurity, his credence of ‘Existence before Essence’ is just the flip of Camus’ metaphysical works. He is blind to the truth of Being.” Sartre’s book may very well be an inversion of Camus’ principles—my edition of the text contains a seething criticism of Camus’ novel..."
 }
 </script>
@@ -99,18 +99,26 @@
 <meta property="og:url" content="https://paul.place/hungover-sartre">
 <meta property="og:site_name" content="paul.place">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://paul.place/images/og-image.png">
+<meta property="og:image" content="https://paul.place/images/vellum-share.jpg">
 <meta property="og:image:alt" content="Hungover Sartre — Paul Hanna">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Hungover Sartre — Paul Hanna">
 <meta name="twitter:description" content="I had put off reading Sartre’s Existentialism is a Humanism for quite some time. Perhaps I owe that to the following Google Books review posted by a Timothy...">
-<meta name="twitter:image" content="https://paul.place/images/og-image.png">
+<meta name="twitter:image" content="https://paul.place/images/vellum-share.jpg">
 <meta name="twitter:site" content="@paullhanna">
 <meta name="twitter:creator" content="@paullhanna">
-<link rel="icon" href="frog_favicon.gif" type="image/gif">
-<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="/frog_favicon.gif" type="image/gif">
+<link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="issue.css" />
+    <link rel="stylesheet" href="artwork.css?v=drag" />
+    <link rel="stylesheet" href="practice.css?v=launch" />
+    <script defer src="catalog.js?v=vellumfirst"></script>
+    <script defer src="selection.js?v=launch"></script>
+    <script defer src="issue.js?v=table"></script>
+    <script defer src="artwork.js?v=art13"></script>
+    <script defer src="practice.js?v=launch"></script>
 </head>
 <body>
 <noscript>
@@ -149,42 +157,30 @@
 <p><a href="/">← paul.place</a></p>
 </div>
 </noscript>
-
-<div class="home" id="home-ui">
-  <aside class="home-side">
-    <div class="home-head">
-      <h1 class="home-name">Paul Hanna</h1>
-      <div class="home-tag">Director, writer, artist</div>
-      <nav class="home-nav" aria-label="Sections">
-        <a class="nav-label" id="nav-film" href="/film" data-section="film">Film</a>
-        <a class="nav-label" id="nav-multimedia" href="/multimedia" data-section="multimedia">Multimedia</a>
-        <a class="nav-label" id="nav-writing" href="/writing" data-section="writing">Writing</a>
-        <a class="nav-label" id="nav-about" href="/about" data-section="about">About</a>
+<header id="mast">
+      <a href="/" class="signature">Paul <i>Hanna</i></a>
+      <nav aria-label="Practice">
+        <a href="/film">Film</a><a href="/multimedia">Art</a
+        ><a href="/writing">Writing</a>
       </nav>
-    </div>
-    <div class="home-frog" id="frog-slot" aria-hidden="true"></div>
-    <footer class="home-foot">
-      <div class="home-foot-block">
-        <div class="home-foot-label">Representation</div>
-        <div>Shelby Eggers &middot; Lit Entertainment Group</div>
-        <a href="tel:+13109887700">+1 310 988 7700</a>
+      <button
+        id="moreMenu"
+        aria-label="More options"
+        aria-expanded="false"
+        aria-controls="extras"
+      ></button>
+      <div id="extras">
+        <button data-reel>Reel</button><button data-about>About</button>
       </div>
-      <div class="home-foot-block">
-        <div class="home-foot-label">Contact</div>
-        <a href="mailto:paul@paul.place">paul@paul.place</a>
-      </div>
-      <div class="home-foot-loc">NYC &mdash; 2026</div>
-    </footer>
-  </aside>
-  <main class="home-stage">
-    <button class="home-reel" id="reel-link" aria-label="Watch the director reel with sound">
-      <video id="reel-video" src="reel.mp4" loop muted playsinline autoplay preload="metadata" crossorigin="anonymous"></video>
-    </button>
-  </main>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-<script src="js/main.js"></script>
+    </header>
+    <main></main>
+    <dialog id="viewer">
+      <button class="close">Close ×</button>
+      <div></div>
+    </dialog>
+    <dialog id="infoPanel" aria-labelledby="profileName">
+      <button class="close">Close ×</button>
+      <div></div>
+    </dialog>
 </body>
 </html>

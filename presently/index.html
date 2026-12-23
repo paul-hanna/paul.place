@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-live>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<base href="/">
+<base href="/preview/">
 <title>Presently — Paul Hanna</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-RD0WKDV1GD"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-RD0WKDV1GD');</script>
@@ -15,7 +15,7 @@
   "jobTitle": "Director, writer, artist",
   "url": "https://paul.place",
   "@id": "https://paul.place#paulhanna",
-  "image": "https://paul.place/images/og-image.png",
+  "image": "https://paul.place/images/vellum-share.jpg",
   "sameAs": [
     "https://www.linkedin.com/in/paulhanna361/",
     "https://github.com/paul-hanna",
@@ -56,7 +56,7 @@
   },
   "inLanguage": "en",
   "description": "In a room, Oxforded colleagues congregated There's suits you'll never wear; suits them Gossamers of gabble adorn walls Strike my face, like footslogged trees And He even has the gall to cross his legs As the pinstripes draw me in Floating, in a sense. Can't see much from here And don't try, the air...",
-  "image": "https://paul.place/images/og-image.png",
+  "image": "https://paul.place/images/vellum-share.jpg",
   "text": "In a room, Oxforded colleagues congregated There's suits you'll never wear; suits them Gossamers of gabble adorn walls Strike my face, like footslogged trees And He even has the gall to cross his legs As the pinstripes draw me in Floating, in a sense. Can't see much from here And don't try, the air is alien. Wouldn't even breathe, Begets those ridges. Phone camera says so. In a room, penumbrae in their places Pounding away, pounding, pounding Can't form the right synapses for nights like this There's murmuring, maybe closer The photonic dust storms form cataracts on my astigmatized eyes. In a room, outward--swaths of silhouettes Moguls, shirtless, pantsless even Intimately exchanging trade secrets, no doubt Or they share a touch, two, three, become one Others haven't the same luxury She's seated at her vanity and well sees The microscopic mounds speckled across her neb I'm looking too. Maybe staring. My patina outlined reflection and there's hairs I didn't know I had. Tweeze to come back She can't see the follicles burgeoning On my shoulders, or she won't. In a body, supine Lay down to rise Cross leg and vein pinches Call me a hyposthesiac At least my cat can hear me flail."
 }
 </script>
@@ -98,18 +98,26 @@
 <meta property="og:url" content="https://paul.place/presently">
 <meta property="og:site_name" content="paul.place">
 <meta property="og:locale" content="en_US">
-<meta property="og:image" content="https://paul.place/images/og-image.png">
+<meta property="og:image" content="https://paul.place/images/vellum-share.jpg">
 <meta property="og:image:alt" content="Presently — Paul Hanna">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Presently — Paul Hanna">
 <meta name="twitter:description" content="In a room, Oxforded colleagues congregated There's suits you'll never wear; suits them Gossamers of gabble adorn walls Strike my face, like footslogged trees...">
-<meta name="twitter:image" content="https://paul.place/images/og-image.png">
+<meta name="twitter:image" content="https://paul.place/images/vellum-share.jpg">
 <meta name="twitter:site" content="@paullhanna">
 <meta name="twitter:creator" content="@paullhanna">
-<link rel="icon" href="frog_favicon.gif" type="image/gif">
-<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="/frog_favicon.gif" type="image/gif">
+<link rel="stylesheet" href="lab.css" />
+    <link rel="stylesheet" href="issue.css" />
+    <link rel="stylesheet" href="artwork.css?v=drag" />
+    <link rel="stylesheet" href="practice.css?v=launch" />
+    <script defer src="catalog.js?v=vellumfirst"></script>
+    <script defer src="selection.js?v=launch"></script>
+    <script defer src="issue.js?v=table"></script>
+    <script defer src="artwork.js?v=art13"></script>
+    <script defer src="practice.js?v=launch"></script>
 </head>
 <body>
 <noscript>
@@ -156,42 +164,30 @@ At least my cat can hear me flail.</pre>
 <p><a href="/">← paul.place</a></p>
 </div>
 </noscript>
-
-<div class="home" id="home-ui">
-  <aside class="home-side">
-    <div class="home-head">
-      <h1 class="home-name">Paul Hanna</h1>
-      <div class="home-tag">Director, writer, artist</div>
-      <nav class="home-nav" aria-label="Sections">
-        <a class="nav-label" id="nav-film" href="/film" data-section="film">Film</a>
-        <a class="nav-label" id="nav-multimedia" href="/multimedia" data-section="multimedia">Multimedia</a>
-        <a class="nav-label" id="nav-writing" href="/writing" data-section="writing">Writing</a>
-        <a class="nav-label" id="nav-about" href="/about" data-section="about">About</a>
+<header id="mast">
+      <a href="/" class="signature">Paul <i>Hanna</i></a>
+      <nav aria-label="Practice">
+        <a href="/film">Film</a><a href="/multimedia">Art</a
+        ><a href="/writing">Writing</a>
       </nav>
-    </div>
-    <div class="home-frog" id="frog-slot" aria-hidden="true"></div>
-    <footer class="home-foot">
-      <div class="home-foot-block">
-        <div class="home-foot-label">Representation</div>
-        <div>Shelby Eggers &middot; Lit Entertainment Group</div>
-        <a href="tel:+13109887700">+1 310 988 7700</a>
+      <button
+        id="moreMenu"
+        aria-label="More options"
+        aria-expanded="false"
+        aria-controls="extras"
+      ></button>
+      <div id="extras">
+        <button data-reel>Reel</button><button data-about>About</button>
       </div>
-      <div class="home-foot-block">
-        <div class="home-foot-label">Contact</div>
-        <a href="mailto:paul@paul.place">paul@paul.place</a>
-      </div>
-      <div class="home-foot-loc">NYC &mdash; 2026</div>
-    </footer>
-  </aside>
-  <main class="home-stage">
-    <button class="home-reel" id="reel-link" aria-label="Watch the director reel with sound">
-      <video id="reel-video" src="reel.mp4" loop muted playsinline autoplay preload="metadata" crossorigin="anonymous"></video>
-    </button>
-  </main>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-<script src="js/main.js"></script>
+    </header>
+    <main></main>
+    <dialog id="viewer">
+      <button class="close">Close ×</button>
+      <div></div>
+    </dialog>
+    <dialog id="infoPanel" aria-labelledby="profileName">
+      <button class="close">Close ×</button>
+      <div></div>
+    </dialog>
 </body>
 </html>

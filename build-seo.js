@@ -2,7 +2,7 @@
 // build-seo.js — Generate SEO-optimized HTML pages, sitemap.xml, and robots.txt
 // Run: node build-seo.js
 //
-// This reads the sections data from js/main.js and generates:
+// This reads the sections data from preview/catalog.js and generates:
 //   - Per-item HTML pages (e.g. /fallout/index.html) with proper meta tags + noscript content
 //   - Section index pages (/film/, /multimedia/, /writing/, /about/)
 //   - sitemap.xml
@@ -15,32 +15,21 @@ const ROOT = __dirname;
 const DOMAIN = 'https://paul.place';
 const GA_ID = 'G-RD0WKDV1GD';
 const PORTRAIT = 'images/works/paul-portrait.png';
-const OG_IMAGE = 'images/og-image.png';
+const OG_IMAGE = 'images/vellum-share.jpg';
 
-// ── 1. Extract data from main.js ──────────────────────────────────────────────
-
-const mainJs = fs.readFileSync(path.join(ROOT, 'js/main.js'), 'utf8');
-
-const dataStart = mainJs.indexOf('const sections = {');
-const dataEnd = mainJs.indexOf('// ─── SITE CHROME');
-
-if (dataStart === -1 || dataEnd === -1) {
-  console.error('Could not find data boundaries in main.js');
-  process.exit(1);
+// Read the same project data the portfolio renders.
+const catalogSource = fs.readFileSync(path.join(ROOT, 'preview/catalog.js'), 'utf8');
+const sections = new Function(catalogSource + '\nreturn catalog;')();
+const slugMap = Object.create(null);
+for (const [sectionKey, section] of Object.entries(sections)) {
+  (section.items || []).forEach((item, itemIdx) => {
+    if (item.group) {
+      item.children.forEach((child, childIdx) => {
+        if (child._slug) slugMap[child._slug] = {sectionKey, groupIdx: itemIdx, childIdx};
+      });
+    } else if (item._slug) slugMap[item._slug] = {sectionKey, itemIdx};
+  });
 }
-
-const dataCode = mainJs.slice(dataStart, dataEnd);
-
-let sections, slugMap;
-try {
-  const fn = new Function(dataCode + '\nreturn { sections, slugMap };');
-  ({ sections, slugMap } = fn());
-} catch (e) {
-  console.error('Failed to evaluate data from main.js:', e.message);
-  process.exit(1);
-}
-
-console.log(`Extracted ${Object.keys(slugMap).length} slugs from main.js`);
 
 // ── 2. Helpers ────────────────────────────────────────────────────────────────
 
@@ -148,6 +137,7 @@ const PERSON_LD = JSON.stringify({
 }, null, 2);
 
 function getSchemaType(sectionKey, item) {
+  if (item.tags?.includes('Photography')) return 'ImageGallery';
   if (sectionKey === 'film') return 'VideoObject';
   if (sectionKey === 'multimedia' && item.embed) return 'VideoObject';
   if (sectionKey === 'writing' && item.bodyType === 'poetry') return 'Poem';
@@ -156,7 +146,7 @@ function getSchemaType(sectionKey, item) {
 }
 
 function getOgType(sectionKey, item) {
-  if (sectionKey === 'film' || (sectionKey === 'multimedia' && item.embed)) return 'video.other';
+  if (getSchemaType(sectionKey, item) === 'VideoObject') return 'video.other';
   if (sectionKey === 'writing') return 'article';
   return 'article';
 }
@@ -240,52 +230,23 @@ function itemListLd(sectionKey, section) {
 
 // ── 4. HTML template ──────────────────────────────────────────────────────────
 
-const SPA_BODY = `
-<div class="home" id="home-ui">
-  <aside class="home-side">
-    <div class="home-head">
-      <h1 class="home-name">Paul Hanna</h1>
-      <div class="home-tag">Director, writer, artist</div>
-      <nav class="home-nav" aria-label="Sections">
-        <a class="nav-label" id="nav-film" href="/film" data-section="film">Film</a>
-        <a class="nav-label" id="nav-multimedia" href="/multimedia" data-section="multimedia">Multimedia</a>
-        <a class="nav-label" id="nav-writing" href="/writing" data-section="writing">Writing</a>
-        <a class="nav-label" id="nav-about" href="/about" data-section="about">About</a>
-      </nav>
-    </div>
-    <div class="home-frog" id="frog-slot" aria-hidden="true"></div>
-    <footer class="home-foot">
-      <div class="home-foot-block">
-        <div class="home-foot-label">Representation</div>
-        <div>Shelby Eggers &middot; Lit Entertainment Group</div>
-        <a href="tel:+13109887700">+1 310 988 7700</a>
-      </div>
-      <div class="home-foot-block">
-        <div class="home-foot-label">Contact</div>
-        <a href="mailto:paul@paul.place">paul@paul.place</a>
-      </div>
-      <div class="home-foot-loc">NYC &mdash; 2026</div>
-    </footer>
-  </aside>
-  <main class="home-stage">
-    <button class="home-reel" id="reel-link" aria-label="Watch the director reel with sound">
-      <video id="reel-video" src="reel.mp4" loop muted playsinline autoplay preload="metadata" crossorigin="anonymous"></video>
-    </button>
-  </main>
-</div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/DRACOLoader.js"></script>
-<script src="js/main.js"></script>`;
+// Reuse the preview shell and assets, retaining crawlable URLs on the live site.
+const template = fs.readFileSync(path.join(ROOT, 'preview/index.html'), 'utf8');
+const assets = template.slice(template.indexOf('<link rel="stylesheet"'), template.indexOf('</head>')).trim();
+const SPA_BODY = template.split('<body>')[1].split('</body>')[0].trim()
+  .replace('href="#film" class="signature"', 'href="/" class="signature"')
+  .replace('href="#film"', 'href="/film"')
+  .replace('href="#art"', 'href="/multimedia"')
+  .replace('href="#writing"', 'href="/writing"');
 
 function pageHtml({ title, description, canonical, ogImage, ogType, extraLds, noscriptContent }) {
   const ldBlocks = (extraLds || []).map(ld => `<script type="application/ld+json">\n${ld}\n</script>`).join('\n');
   return `<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-live>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<base href="/">
+<base href="/preview/">
 <title>${esc(title)}</title>
 <script async src="https://www.googletagmanager.com/gtag/js?id=${GA_ID}"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${GA_ID}');</script>
@@ -315,8 +276,8 @@ ${ldBlocks}
 <meta name="twitter:image" content="${DOMAIN}/${ogImage || OG_IMAGE}">
 <meta name="twitter:site" content="@paullhanna">
 <meta name="twitter:creator" content="@paullhanna">
-<link rel="icon" href="frog_favicon.gif" type="image/gif">
-<link rel="stylesheet" href="css/style.css">
+<link rel="icon" href="/frog_favicon.gif" type="image/gif">
+${assets}
 </head>
 <body>
 <noscript>
@@ -330,6 +291,15 @@ ${SPA_BODY}
 </body>
 </html>`;
 }
+
+fs.writeFileSync(path.join(ROOT, 'index.html'), pageHtml({
+  title: 'Paul Hanna — Film, Art & Writing',
+  description: 'paul’s place',
+  canonical: DOMAIN + '/',
+  ogImage: OG_IMAGE,
+  ogType: 'website',
+  noscriptContent: '<h1>Paul Hanna</h1><a href="/film">Film</a> · <a href="/multimedia">Art</a> · <a href="/writing">Writing</a> · <a href="/about">About</a> · <a href="/reel">Reel</a>',
+}));
 
 // ── 5. Generate item pages ────────────────────────────────────────────────────
 
@@ -352,7 +322,7 @@ for (const [slug, entry] of Object.entries(slugMap)) {
   // Build noscript content
   let nsc = `<h1>${esc(item.title)}</h1>\n`;
   if (item.sub) nsc += `<p><em>${esc(item.sub)}</em></p>\n`;
-  if (item.image) nsc += `<img src="${item.image}" alt="${esc(item.title)}" style="max-width:100%;height:auto">\n`;
+  if (item.image) nsc += `<img src="/${item.image}" alt="${esc(item.title)}" style="max-width:100%;height:auto">\n`;
   if (item.description) nsc += `<p>${item.description}</p>\n`;
   else if (item.blurb) nsc += `<p>${esc(item.blurb)}</p>\n`;
   if (item.body) {
@@ -469,7 +439,7 @@ for (const [key, meta] of Object.entries(sectionPages)) {
 // About page
 const about = sections.about;
 let aboutNsc = `<h1>About Paul Hanna</h1>\n`;
-if (about.portrait) aboutNsc += `<img src="${about.portrait}" alt="Paul Hanna" style="max-width:200px">\n`;
+if (about.portrait) aboutNsc += `<img src="/${about.portrait}" alt="Paul Hanna" style="max-width:200px">\n`;
 aboutNsc += `<p>${esc(about.bio)}</p>\n`;
 aboutNsc += '<h2>Education</h2>\n<ul>\n';
 for (const e of about.education) {
@@ -622,4 +592,4 @@ if (journalGroup) {
   console.log(`Generated feed.xml with ${entries.length} entries`);
 }
 
-console.log('\nDone! Run "node build-seo.js" again after updating content in main.js.');
+console.log('\nDone! Run "node build-seo.js" again after updating content in preview/catalog.js.');

@@ -29,7 +29,14 @@ const works = items.map(([slug, type, cover], i) => {
   return { ...w, i, type, src };
 });
 const main = document.querySelector("main");
-const url = (w) => "#" + design + (w ? "/" + w._slug : "");
+const directLinks = document.documentElement.hasAttribute("data-live");
+function pageLink(section, slug) {
+  if (!directLinks) return "#" + section + (slug ? "/" + slug : "");
+  if (slug && slug !== "index") return "/" + slug;
+  const path = section === "art" ? "multimedia" : section;
+  return "/" + path + (slug ? "/#index" : "");
+}
+const url = (w) => pageLink(design, w?._slug);
 const img = (src, alt = "") => `<img src="${src}" alt="${alt}">`;
 const link = (w, body) =>
   `<a href="${url(w)}" aria-label="${w.title}">${body}</a>`;

@@ -1,8 +1,11 @@
 PAUL.PLACE — CONTENT GUIDE
 ===========================
 
-All content lives in: js/main.js
-Look for the `sections` object near the top of the file.
+The live site and /preview/ share preview/catalog.js and the shell in preview/index.html.
+Keep each existing _slug unchanged to preserve its public URL. Give new projects
+a unique _slug, such as "project-name". Run npm run build to regenerate the
+homepage, project pages, sitemap, feed and thumbnails. Commit the generated pages
+alongside the source changes. Use preview/practice.js for featured selections.
 
 
 ADDING A NEW WORK
@@ -45,7 +48,7 @@ Optional (detail page):
 
 IMAGE FILES
 -----------
-Drop thumbnails/images into the assets/ folder.
+Put source images in images/works/ and use the path from the site root.
 Recommended: JPG, ~800px wide, under 200KB each.
 
 
