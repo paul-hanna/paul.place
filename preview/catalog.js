@@ -607,8 +607,7 @@ const catalog = {
         "related": [
           "translated"
         ],
-        "_slug": "spectrograms-of-my-mother-at-her-wedding",
-        "description": "<p>In one spectrogram the figures at the wedding are visible through fine horizontal lines. In another, a gap in the lines preserves the outline of a body. Hanna made these images by encoding a photograph of his mother as sound and plotting the frequencies of the recording.</p>"
+        "_slug": "spectrograms-of-my-mother-at-her-wedding"
       },
       {
         "title": "Locating",
