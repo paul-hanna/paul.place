@@ -473,6 +473,15 @@ function read(w) {
     main.querySelector(".copy > small").after(picture);
   }
   for (const a of main.querySelectorAll('.copy a[href^="/"]')) {
+    if (a.dataset.note) {
+      a.onclick = event => {
+        event.preventDefault();
+        const target = document.getElementById(a.dataset.note);
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "center" });
+      };
+      continue;
+    }
     const slug = a.getAttribute("href").slice(1);
     a.href = texts.some((item) => item._slug === slug)
       ? pageLink("writing", slug)

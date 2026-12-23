@@ -266,6 +266,16 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://paul.place/roach-motel</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://paul.place/everything-that-was-on-the-street</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://paul.place/before-sunset-intimacy-and-proximity</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>

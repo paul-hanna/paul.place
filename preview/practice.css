@@ -884,6 +884,22 @@ body.d8 {
   height: auto;
   margin: -1em auto 1.25em;
 }
+.reader .copy .journalPhoto {
+  display: block;
+  margin: 1.5em auto;
+  max-height: 65svh;
+  width: auto;
+  height: auto;
+}
+.reader .copy blockquote {
+  margin: 1em 0 1em 1.25em;
+}
+.reader .copy .journalNote {
+  font-size: .88em;
+  border-top: 1px solid #aaa;
+  margin-top: 2em;
+  padding-top: 1em;
+}
 .reader .copy img {
   max-width: 100%;
 }
