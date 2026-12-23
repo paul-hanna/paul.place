@@ -823,9 +823,8 @@ function directory() {
     },
   ];
   const labels = {
-    dispatch: [
-      "Interactive storefront",
-    ],
+    "blind-side": ["Web art"],
+    dispatch: ["Web art"],
     "waiting-leaving": [
       "Web art",
       "Interactive screenplay",
@@ -851,7 +850,7 @@ function directory() {
       "An uninterrupted cropped and sequenced stream composed entirely of product placements.",
     ],
     translated: [
-      "Video & sound",
+      "Experimental Video",
       "FFMPEG text-to-video translations, OCR, spectrograms, and TTS.",
     ],
     "spectrograms-of-my-mother-at-her-wedding": [
