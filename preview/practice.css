@@ -1734,6 +1734,22 @@ body.d8 {
   .reading .copy { max-width: 82ch; }
 }
 
+.library .substackLink {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 10px 0;
+  color: #ffff80;
+  font: bold italic 20px/1.2 Times, serif;
+  letter-spacing: -0.035em;
+  text-decoration: underline 1px;
+  text-underline-offset: 3px;
+}
+.substackLink:is(:hover, :focus-visible) {
+  color: white;
+}
+.reading .substackLink {
+  display: none;
+}
 .titles .writingNote {
   max-width: 60ch;
   margin: 0 0 1em;

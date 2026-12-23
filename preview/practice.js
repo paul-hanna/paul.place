@@ -213,6 +213,7 @@ const reserve = new URLSearchParams(location.search).get("writing") === "book";
 let refreshWriting;
 function contents() {
   const groups = catalog.writing.items;
+  const substack = catalog.about.links.find(link => link.label === "Substack");
   const order = [1, 0, 2, 3];
   const genres = order.map((i) => groups[i]);
   const tabs = genres
@@ -244,7 +245,9 @@ function contents() {
      : `<canvas width="530" height="560" aria-hidden="true"></canvas>`
  }</div>
  <nav class="genres" aria-label="Writing categories">${tabs}</nav>
- <div class="library"><div class="reader" hidden><nav aria-label="Reading controls"><a href="#writing">☰ Index</a><button aria-label="Previous piece">◀</button><select aria-label="Choose a piece"></select><button aria-label="Next piece">▶</button></nav><div class="readerBody"><div class="readingPane" role="region" aria-label="Reading pane"><article class="copy"></article></div></div></div><div class="titles">${entries}</div></div></div>`;
+ <div class="library"><div class="reader" hidden><nav aria-label="Reading controls"><a href="#writing">☰ Index</a><button aria-label="Previous piece">◀</button><select aria-label="Choose a piece"></select><button aria-label="Next piece">▶</button></nav><div class="readerBody"><div class="readingPane" role="region" aria-label="Reading pane"><article class="copy"></article></div></div></div><div class="titles">${entries}</div>
+ <a class="substackLink" href="${substack.href}" target="_blank" rel="noopener">Substack ↗</a>
+ </div></div>`;
   const stars = main.querySelector(".stars");
   for (let i = 0; i < 115; i++) {
     const spark = document.createElement("i");
