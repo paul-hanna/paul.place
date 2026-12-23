@@ -140,13 +140,13 @@ const texts = catalog.writing.items.flatMap((group) =>
 );
 const orderedWorks = artOrder.map((id) => artworks.find((t) => t._slug === id));
 const indexLead = [
+  "blind-side",
   "placement",
   "waiting-leaving",
   "dispatch",
   "notes-from-underground",
   "translated",
   "tower-of-babel",
-  "blind-side",
 ];
 const indexWorks = [
   ...indexLead.map((id) => artworks.find((work) => work._slug === id)),

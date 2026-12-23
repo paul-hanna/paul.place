@@ -31,9 +31,9 @@ function artworkStudy(variant, work, options = {}) {
   }
   function desktop() {
     const places = [
-      [3, 5, 26],
-      [30, 10, 15],
-      [62, 2, 26],
+      [33, 5, 19],
+      [49, 13, 16],
+      [66, 2, 24],
       [20, 37, 30],
       [68, 39, 24],
       [50, 29, 16],
@@ -44,7 +44,7 @@ function artworkStudy(variant, work, options = {}) {
       [1, 35, 17],
       [55, 62, 19],
       [21.5, 71.5, 19],
-      [46, 4, 15],
+      [1.5, 3, 30],
     ];
     const files = order
       .map((w, i) => {
