@@ -1,5 +1,3 @@
-// Only the preview shell opts in. Published project pages use the same script.
-const previewUpdates = document.documentElement.hasAttribute("data-preview");
 const campaign = catalog.film.items.find((w) => w._slug === "vellum-campaign-shoot");
 const selectedFilms = [
   ...[1, 2, 0, 3, 5, 7, 6, 9].map((i) => works[i]),
@@ -22,10 +20,8 @@ const films = [
 let filmIndex = false;
 let filmList = films;
 function filmNav() {
-  const reelLink = previewUpdates
-    ? `<button type="button" data-reel class="mobileReel" aria-label="Play director reel">
-        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M6 4.5v7L12 8z" fill="var(--paper)"/></svg>Reel</button>`
-    : "";
+  const reelLink = `<button type="button" data-reel class="mobileReel" aria-label="Play director reel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M6 4.5v7L12 8z" fill="var(--paper)"/></svg>Reel</button>`;
   return `<nav class="viewSwitch filmViews" aria-label="Film view"><a href="${pageLink("film")}" ${!filmIndex ? 'aria-current="page"' : ""}>Selected</a><a href="${pageLink("film", "index")}" ${filmIndex ? 'aria-current="page"' : ""}>All work <sup>${films.length}</sup></a>${reelLink}</nav>`;
 }
 // Keep the visible order, the filters and project-to-project navigation in sync.
@@ -216,7 +212,7 @@ let artView = "art";
 const tealArt =
   new URLSearchParams(location.search).get("wallpaper") !== "image";
 function viewSwitch() {
-  return `<nav class="viewSwitch" aria-label="Art view"><a href="${pageLink("art")}" ${artView === "art" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12H1V2H13V6M1 5H13"/><rect x="5" y="6" width="12" height="10"/><path d="M5 9H17"/></svg>Desktop</a><a href="${pageLink("art", "index")}" ${artView === "index" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h4v3H1zm6 0h10v3H7zM1 8h4v3H1zm6 0h10v3H7zM1 14h4v3H1zm6 0h10v3H7z"/></svg>${previewUpdates ? `Full index (${indexWorks.length})` : "Index"}</a></nav>`;
+  return `<nav class="viewSwitch" aria-label="Art view"><a href="${pageLink("art")}" ${artView === "art" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12H1V2H13V6M1 5H13"/><rect x="5" y="6" width="12" height="10"/><path d="M5 9H17"/></svg>Desktop</a><a href="${pageLink("art", "index")}" ${artView === "index" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h4v3H1zm6 0h10v3H7zM1 8h4v3H1zm6 0h10v3H7zM1 14h4v3H1zm6 0h10v3H7z"/></svg>Full index (${indexWorks.length})</a></nav>`;
 }
 const pages = new Map(),
   positions = new Map();
@@ -242,7 +238,7 @@ function externalLabel(label) {
 // as well as its offset so that images loading above it don't move the reader.
 const bookmarks = new Map();
 function rememberReading() {
-  if (!previewUpdates || design !== "writing" || !work) return;
+  if (design !== "writing" || !work) return;
   const pane = main.querySelector(".readingPane");
   if (!pane) return;
   const children = [...pane.firstElementChild.children];
@@ -280,7 +276,7 @@ function resumeReading(pane, piece) {
     if (pane.isConnected && anchor?.isConnected && pane.scrollTop === initial) restore();
   });
 }
-if (previewUpdates) window.addEventListener("pagehide", rememberReading);
+window.addEventListener("pagehide", rememberReading);
 
 function contents() {
   const groups = catalog.writing.items;
@@ -321,7 +317,7 @@ function contents() {
  </div>
  <footer class="writingFooter">
    <span aria-hidden="true">✦</span>
-   <a class="substackLink" href="${substack.href}" target="_blank" rel="noopener"${previewUpdates ? ' aria-label="Substack (opens in a new tab)"' : ""}>Substack${previewUpdates ? "" : newTabIcon}</a>
+   <a class="substackLink" href="${substack.href}" target="_blank" rel="noopener" aria-label="Substack (opens in a new tab)">Substack</a>
    <span aria-hidden="true">✦</span>
  </footer></div>`;
   const stars = main.querySelector(".stars");
@@ -439,7 +435,7 @@ function contents() {
       pane.scrollTop = 0;
       reader.querySelector(".statementRail")?.remove();
       addStatementBar(pane);
-      if (previewUpdates) resumeReading(pane, work);
+      resumeReading(pane, work);
       shelf();
       scrollTo(0, 0);
     } else {
@@ -461,7 +457,6 @@ function contents() {
     import("./rack.js?v=genres").then(({ rack }) => {
       paint = rack(canvas, indicate, choose);
       shelf();
-      if (!previewUpdates) return;
 
       // Reuse the same accessible buttons as touch targets over the covers.
       // Leave them in their original position until the first successful draw.
@@ -475,7 +470,7 @@ function contents() {
       placeControls();
       narrowScreen.addEventListener("change", placeControls);
     }).catch(() => {
-      if (previewUpdates) canvas.parentElement.hidden = true;
+      canvas.parentElement.hidden = true;
     });
     return;
   }
@@ -497,7 +492,6 @@ function contents() {
     });
 }
 function nextFilmLink(next) {
-  if (!previewUpdates) return link(next, next.title + " →");
   const cover = next._slug === "vellum-campaign-shoot"
     ? "../images/works/vellum-campaign-shoot-4.jpg" : next.src;
   const small = cover.startsWith("../images/works/")
@@ -671,7 +665,7 @@ function renderHome() {
   if (desk) {
     // Keep each window's original coordinates, drag state and minimize controls.
     const windows = new Map(desktopWorks.map((w, i) => [w, desk.children[i]]));
-    if (previewUpdates) desktopDetails(windows);
+    desktopDetails(windows);
     const arrange = () => desk.append(...desktopSequence().map(w => windows.get(w)));
     if (narrowScreen.matches) arrange();
     narrowScreen.addEventListener("change", arrange);
@@ -848,12 +842,10 @@ function exhibit(w) {
     link.innerHTML = externalLabel(link.textContent);
   updateArtNavigation(w);
   main.insertAdjacentHTML("afterbegin", viewSwitch());
-  if (previewUpdates) {
-    main.querySelector(".monitor").dataset.icon = navigatePhotos ? "camera" : workIcon(w);
-    main.querySelector(".notes").dataset.icon = workIcon(w);
-    const prints = main.querySelector(".prints");
-    if (prints) prints.dataset.icon = "camera";
-  }
+  main.querySelector(".monitor").dataset.icon = navigatePhotos ? "camera" : workIcon(w);
+  main.querySelector(".notes").dataset.icon = workIcon(w);
+  const prints = main.querySelector(".prints");
+  if (prints) prints.dataset.icon = "camera";
   if (navigatePhotos) photoNavigator(main.querySelector(".photoNavigator"), w);
   addStatementBar(main.querySelector(".studio .statement"));
   let z = 1;
