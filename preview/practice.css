@@ -987,6 +987,7 @@ body.d8 {
   gap: 16px;
   padding: 8px 0;
 }
+.linkEnd { white-space: nowrap; }
 .newTabIcon, .d8 .filmPlay .newTabIcon {
   display: inline-block;
   width: .73em;
@@ -1000,7 +1001,7 @@ body.d8 {
     text-decoration: none;
     gap: 12px;
   }
-  .titles section a span {
+  .titles section a > span {
     text-decoration: underline 1px #accaff99;
     text-underline-offset: 3px;
   }

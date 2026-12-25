@@ -226,6 +226,12 @@ const newTabIcon = `&nbsp;<svg class="newTabIcon" role="img" aria-label="Opens i
   <path d="M7 3H2v11h11V9M7 9l7-7M9 2h5v5"/>
 </svg>`;
 
+// Keep the last word with its icon even when a long link wraps.
+function externalLabel(label) {
+  return safe(label.trim()).replace(/\S+$/, word =>
+    `<span class="linkEnd">${word}${newTabIcon}</span>`);
+}
+
 function contents() {
   const groups = catalog.writing.items;
   const substack = catalog.about.links.find(link => link.label === "Substack");
@@ -243,8 +249,8 @@ function contents() {
       const links = group.children
         .map((w) => {
           const detail = w.sub || (w.link?.startsWith("https://support.google.com/youtube/") ? "YouTube Help" : "");
-          const icon = w._slug ? "" : newTabIcon;
-          const row = `<span>${safe(w.title)}${icon}</span><small>${safe(detail)}</small>`;
+          const title = w._slug ? safe(w.title) : externalLabel(w.title);
+          const row = `<span>${title}</span><small>${safe(detail)}</small>`;
           return w._slug
             ? link(w, row)
             : `<a href="${w.link}" target="_blank" rel="noopener">${row}</a>`;
@@ -457,7 +463,7 @@ function filmPage(w) {
     main.innerHTML = `<article class="project">${heading}
     <figure class="courseFilm">
      <img src="${cover}" alt="Two speakers in leather chairs facing each other across a small table">
-     <figcaption><div><p>${safe(w.description)}</p></div><a href="${w.link}" target="_blank" rel="noopener">${safe(w.linkLabel)}${newTabIcon}</a></figcaption>
+     <figcaption><div><p>${safe(w.description)}</p></div><a href="${w.link}" target="_blank" rel="noopener">${externalLabel(w.linkLabel)}</a></figcaption>
     </figure>${end}</article>`;
     return;
   }
@@ -645,7 +651,7 @@ function exhibit(w) {
     )
     .join("");
   main.innerHTML = `<article class="studio ${kind}">
- <section class="a-window monitor${navigatePhotos ? " photoNavigator" : ""}">${bar(kind === "web" ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${navigatePhotos ? "" : action}</section>
+ <section class="a-window monitor${navigatePhotos ? " photoNavigator" : ""}">${bar(w.link ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${navigatePhotos ? "" : action}</section>
  <div class="sideFiles">
  <section class="a-window notes">${bar("Project info")}<div><h1>${w.title}</h1><p>${w.sub || ""}</p>${w.description ? `<div class="statementWrap"><div class="statement" role="region" aria-label="Project description">${w.description}</div></div>` : ""}</div></section>
  ${gallery ? `<section class="a-window prints">${bar("Images (" + w.images.length + ")")}<div>${gallery}</div></section>` : ""}
@@ -653,7 +659,7 @@ function exhibit(w) {
  </article>
  <nav class="studioBar"><a href="${back}">← ${artView === "index" ? "Index" : "Desktop"}</a><div></div></nav>`;
   for (const link of main.querySelectorAll('.statement a[target="_blank"]'))
-    link.insertAdjacentHTML("beforeend", newTabIcon);
+    link.innerHTML = externalLabel(link.textContent);
   updateArtNavigation(w);
   main.insertAdjacentHTML("afterbegin", viewSwitch());
   if (navigatePhotos) photoNavigator(main.querySelector(".photoNavigator"), w);
