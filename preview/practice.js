@@ -280,10 +280,15 @@ const newTabIcon = `&nbsp;<svg class="newTabIcon" role="img" aria-label="Opens i
   <path d="M7 3H2v11h11V9M7 9l7-7M9 2h5v5"/>
 </svg>`;
 
+// In the preview, reserve icons for Product Writing and opening artworks.
+const secondaryIcon = document.documentElement.hasAttribute("data-extras") ? "" : newTabIcon;
+const newTabHint = secondaryIcon ? "" : ' aria-description="Opens in a new tab"';
+
 // Keep the last word with its icon even when a long link wraps.
-function externalLabel(label) {
+function externalLabel(label, icon = secondaryIcon) {
+  if (!icon) return safe(label);
   return safe(label.trim()).replace(/\S+$/, word =>
-    `<span class="linkEnd">${word}${newTabIcon}</span>`);
+    `<span class="linkEnd">${word}${icon}</span>`);
 }
 
 // Keep one place per piece, scoped to this tab. Anchor to the paragraph
@@ -412,11 +417,12 @@ function contents() {
       const links = group.children
         .map((w) => {
           const detail = w.sub || (w.link?.startsWith("https://support.google.com/youtube/") ? "YouTube Help" : "");
-          const title = w._slug ? safe(w.title) : externalLabel(w.title);
+          const product = group.title === "Product Writing";
+          const title = w._slug ? safe(w.title) : externalLabel(w.title, product ? newTabIcon : secondaryIcon);
           const row = `<span>${title}</span><small>${safe(detail)}</small>`;
           return w._slug
             ? link(w, row)
-            : `<a href="${w.link}" target="_blank" rel="noopener">${row}</a>`;
+            : `<a href="${w.link}" target="_blank" rel="noopener"${product ? "" : newTabHint}>${row}</a>`;
         })
         .join("");
       const note = group.description ? `<p class="writingNote">${safe(group.description)}</p>` : "";
@@ -664,7 +670,7 @@ function filmPage(w) {
   const still = (src, lower) => dimensions
     ? galleryStill(src, dimensions, lower) : img(src);
   const poster = w.link
-    ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener">${img(cover, w.title)}<span class="filmPlay">Visit film website${newTabIcon}</span></a>`
+    ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener"${newTabHint}>${img(cover, w.title)}<span class="filmPlay">Visit film website${secondaryIcon}</span></a>`
     : !w.embed && !w.video
       ? `<button class="poster" data-photo="${cover}" aria-label="Enlarge photograph">${img(cover)}</button>`
       : `<button class="poster" data-play aria-label="${watch} — ${safe(w.title)}">
@@ -678,7 +684,7 @@ function filmPage(w) {
     main.innerHTML = `<article class="project">${heading}
     <figure class="courseFilm">
      <img src="${cover}" alt="Two speakers in leather chairs facing each other across a small table">
-     <figcaption><div><p>${safe(w.description)}</p></div><a href="${w.link}" target="_blank" rel="noopener">${externalLabel(w.linkLabel)}</a></figcaption>
+     <figcaption><div><p>${safe(w.description)}</p></div><a href="${w.link}" target="_blank" rel="noopener"${newTabHint}>${externalLabel(w.linkLabel)}</a></figcaption>
     </figure>${end}</article>`;
     return;
   }
@@ -1037,8 +1043,10 @@ function exhibit(w) {
  </div>
  </article>
  <nav class="studioBar"><a href="${back}">← ${artView === "index" ? "Index" : "Desktop"}</a><div></div></nav>`;
-  for (const link of main.querySelectorAll('.statement a[target="_blank"]'))
-    link.innerHTML = externalLabel(link.textContent);
+  for (const link of main.querySelectorAll('.statement a[target="_blank"]')) {
+    if (secondaryIcon) link.innerHTML = externalLabel(link.textContent);
+    else link.setAttribute("aria-description", "Opens in a new tab");
+  }
   updateArtNavigation(w);
   main.insertAdjacentHTML("afterbegin", viewSwitch());
   main.querySelector(".monitor").dataset.icon = navigatePhotos ? "camera" : workIcon(w);
@@ -1271,9 +1279,8 @@ function about() {
   const agent = a.management;
   const reel = a.links.find((l) => l.label === "Director Reel");
   const profiles = a.links.filter((l) => l !== reel);
-  const showIcons = !document.documentElement.hasAttribute("data-extras");
   const profileLink = ({ href, label }) =>
-    `<a href="${href}" target="_blank" rel="noopener"${showIcons ? "" : ' aria-description="Opens in a new tab"'}>${safe(label)}${showIcons ? newTabIcon : ""}</a>`;
+    `<a href="${href}" target="_blank" rel="noopener"${newTabHint}>${safe(label)}${secondaryIcon}</a>`;
   openPanel(`
     <article class="profile">
       <figure class="polaroid"><img src="paul-polaroid.jpg?v=sdr" alt="Paul Hanna holding a guitar in front of a mirror" width="804" height="976"></figure>
