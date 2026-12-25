@@ -60,8 +60,15 @@ function filmContact() {
 function relatedFilms(w) {
   const siblings = w.related?.map(id => films.find(f => f._slug === id)).filter(Boolean);
   if (!siblings?.length) return "";
+  const links = siblings.map(f => {
+    // Keep the full accessible name when the page title already names the client.
+    const label = w.title.startsWith("Vellum ")
+      ? safe(f.title).replace(/^Vellum (?:- )?/, '<span class="relatedBrand">$&</span>')
+      : safe(f.title);
+    return link(f, label);
+  });
   return `<nav class="filmRelated" aria-label="Related projects">
-    <span>Related</span>${siblings.map(f => link(f, safe(f.title))).join("")}
+    <span>Related</span>${links.join("")}
   </nav>`;
 }
 
