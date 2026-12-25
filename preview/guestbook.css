@@ -103,6 +103,12 @@
 .bookPage textarea { resize: vertical; min-height: 90px; }
 .bookPage fieldset, .bookPage legend { border: none; margin: 0; padding: 0; min-width: 0; }
 .stampChoices { display: flex; gap: 6px; margin-top: 5px; }
+html[data-extras] .stampChoices {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,44px));
+  gap: clamp(0px,20vw - 67px,6px);
+}
+html[data-extras] .stampChoices label { width: 100%; }
 .stampChoices label {
   display: grid;
   position: relative;

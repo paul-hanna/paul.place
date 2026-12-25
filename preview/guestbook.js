@@ -1,6 +1,27 @@
 // One character per pixel. Keep the guestbook's palette and artwork local.
 function guestStamp(id) {
   const pixels = {
+    frog: `
+....................
+....................
+.....XXXX..XXXX.....
+....XLBBLXXLBBLX....
+...XLcwwcLLcyycBX...
+...XBwXXyBBXXwyBX...
+...XByXXyBBXXygBX...
+...XLBggBBBBggBLX...
+..XLBBBBDBBDBBBBLX..
+..XBLXBBBBBBBBXBLX..
+..XDBSXXXXXXXXSBDX..
+.XXDLLccccccccLLDXX.
+XLBXDBLccccccBLLDXBX
+XBDXDBLLccccBLLXDBDX
+XDLXDBXLSSSSLXBDXLDX
+.XDDXBLXDDDDXLBXDDX.
+..XXBLLLXXXXLLLBXX..
+...XLXLX....XLXLX...
+....................
+....................`,
     star: `
 .........XX.........
 .........XX.........
@@ -108,6 +129,7 @@ XlvvXXaaaavvvvuX....
 ....................`
   };
   const colors = {
+    B: "#22c62d", L: "#89fa46", D: "#048249", S: "#e1b647",
     X: "#120c39", w: "#fff", c: "#fff7ad", y: "#ffeb30", g: "#ffb519", o: "#f16509",
     p: "#ff548d", r: "#f52143", b: "#a70837", l: "#ffb2e5", v: "#996aff", u: "#5237b8", a: "#4cd8fe", t: "#aefffd",
   };
@@ -126,6 +148,8 @@ XlvvXXaaaavvvvuX....
 function setupGuestbook(night) {
   const api = "https://pauls-place-guestbook.snug-cat-2288.chatgpt.site/api/entries";
   const stamps = ["star", "heart", "moon", "flower", "planet"];
+  const extras = document.documentElement.hasAttribute("data-extras");
+  if (extras) stamps.push("frog");
   const footer = night.querySelector(".writingFooter");
   footer.insertAdjacentHTML("beforeend", `
     <a href="${pageLink("writing", "guestbook")}" class="bookLink">Guestbook</a>
@@ -175,7 +199,8 @@ function setupGuestbook(night) {
   const notes = book.querySelector(".bookNotes");
   const controls = book.querySelector(".turnPages");
   const [newer, counter, older] = controls.children;
-  const [readTab, signTab] = book.querySelector(".bookSwitch").children;
+  const switcher = book.querySelector(".bookSwitch");
+  const [readTab, signTab] = switcher.children;
   const form = book.querySelector("form");
   const receipt = book.querySelector(".bookReceipt");
   const warning = book.querySelector(".bookWarning");
@@ -207,22 +232,43 @@ function setupGuestbook(night) {
   }
   newer.onclick = () => { if (index) { index--; renderNote(); } };
   older.onclick = () => { if (index + 1 < entries.length) { index++; renderNote(); } };
+  function signing() {
+    return !receipt.hidden || form.querySelector("button").disabled || form.matches(":focus-within") ||
+      !!(form.elements.namedItem("name").value || form.elements.message.value || warning.textContent) ||
+      form.elements.stamp.value !== stamps[0];
+  }
   async function loadBook() {
     request?.abort();
     request = new AbortController();
     const { signal } = request;
+    // Keep signing available on slow connections without interrupting a draft.
+    let fallback;
+    if (extras) {
+      switcher.hidden = true;
+      choose(signing());
+      fallback = setTimeout(() => { if (!signal.aborted) choose(true); }, 900);
+    }
     notes.textContent = "Opening the guestbook…";
     controls.hidden = true;
     try {
       const result = await fetch(api, { signal, credentials: "omit", referrerPolicy: "origin" });
       if (!result.ok) throw Error();
-      entries = (await result.json()).entries;
+      const data = await result.json();
+      if (signal.aborted) return;
+      entries = data.entries;
       index = 0;
       renderNote();
+      if (extras) {
+        switcher.hidden = !entries.length;
+        choose(!entries.length || signing());
+      }
     } catch {
       if (signal.aborted) return;
       notes.innerHTML = '<p>Couldn’t load the guestbook.</p><button type="button">Try again</button>';
       notes.querySelector("button").onclick = loadBook;
+      switcher.hidden = false;
+    } finally {
+      clearTimeout(fallback);
     }
   }
   form.oninput = () => { warning.textContent = ""; };
@@ -268,7 +314,7 @@ function setupGuestbook(night) {
     book.hidden = !active;
     if (active) {
       document.title = "Guestbook — Paul Hanna";
-      choose(true);
+      if (!extras) choose(true);
       scrollTo(0, 0);
       book.querySelector("h1").focus({ preventScroll: true });
       loadBook();

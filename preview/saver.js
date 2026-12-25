@@ -15,18 +15,49 @@ function setupScreenSaver(desk) {
     <path fill="aqua" d="M6 3h1v1H6zM14 8h1v1h-1zM4 7h1v1H4z"/>
     <path fill="#ffff70" d="M11 3h1v5h-1zM9 5h5v1H9z"/><path fill="#fff" d="M5 8h2v1H5zM14 3h1v1h-1z"/>
   </svg>`;
-  const position = () => (narrowScreen.matches ? bar : task).append(start);
+  const extras = document.documentElement.hasAttribute("data-extras");
+  const clock = document.createElement("time");
+  clock.className = "taskClock";
+  function fitClock() {
+    clock.hidden = false;
+    if (narrowScreen.matches && clock.isConnected)
+      clock.hidden = clock.offsetTop >= start.offsetTop + start.offsetHeight;
+  }
+  function position() {
+    const tray = narrowScreen.matches ? bar : task;
+    tray.append(start);
+    if (extras) {
+      tray.append(clock);
+      fitClock();
+    }
+  }
+  if (extras) {
+    let tick;
+    function updateClock() {
+      clearTimeout(tick);
+      if (document.hidden) return;
+      const now = new Date();
+      clock.dateTime = now.toISOString();
+      clock.textContent = now.toLocaleTimeString(undefined, {hour: "numeric", minute: "2-digit"});
+      clock.title = now.toLocaleDateString(undefined, {dateStyle: "full"});
+      fitClock();
+      tick = setTimeout(updateClock, 60000 - now.getTime() % 60000);
+    }
+    updateClock();
+    document.addEventListener("visibilitychange", updateClock);
+    new ResizeObserver(fitClock).observe(bar);
+  }
   position();
   narrowScreen.addEventListener("change", position);
-  start.onclick = startArtSaver;
+  start.onclick = () => startArtSaver(extras);
 }
 
-function startArtSaver() {
+function startArtSaver(extras) {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const slides = indexWorks.filter(w => !still || !w.image.endsWith(".gif"));
   show(`<section class="artSaver" aria-label="Art screensaver" tabindex="-1">
     <div class="saverStage"></div>
-    <div class="saverLabel"><small></small><span></span></div>
+    <div class="saverLabel"><small></small>${extras ? '<a></a>' : '<span></span>'}</div>
     <div class="saverControls">
       <button aria-label="Previous artwork" title="Previous artwork (←)">◀</button>
       <button></button>
@@ -36,6 +67,7 @@ function startArtSaver() {
   </section>`);
   const screen = viewer.querySelector(".artSaver");
   const stage = screen.querySelector(".saverStage");
+  const caption = screen.querySelector(".saverLabel").lastElementChild;
   const [back, play, next, exit] = screen.querySelectorAll("button");
   const events = new AbortController();
   const options = {signal: events.signal};
@@ -47,6 +79,7 @@ function startArtSaver() {
   }
   function schedule() {
     clearTimeout(advance);
+    if (extras && caption.matches(":hover, :focus")) return;
     if (!paused && !document.hidden && viewer.open)
       advance = setTimeout(() => display(1), 10000);
   }
@@ -78,7 +111,8 @@ function startArtSaver() {
         else frame.addEventListener("animationend", () => old.remove(), {once: true});
       }
       screen.querySelector("small").textContent = String(index + 1).padStart(2, "0") + " / " + slides.length;
-      screen.querySelector(".saverLabel span").textContent = [w.title, w.year].filter(Boolean).join(" · ");
+      if (extras) caption.href = pageLink("art", w._slug);
+      caption.textContent = [w.title, w.year].filter(Boolean).join(" · ");
       schedule();
     });
   }
@@ -90,6 +124,15 @@ function startArtSaver() {
     wake();
     schedule();
   }
+  if (extras) {
+    // Keep the title steady for visitors pointing at it or tabbing through.
+    caption.onpointerenter = caption.onpointerleave = caption.onfocus = caption.onblur = schedule;
+    caption.onclick = e => {
+      if (e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      saverSequence = slides;
+      viewer.close();
+    };
+  }
   back.onclick = () => display(-1);
   next.onclick = () => display(1);
   play.onclick = () => { paused = !paused; transport(); };
@@ -100,7 +143,7 @@ function startArtSaver() {
     wake();
     if (e.altKey || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const action = e.key === "ArrowLeft" ? back : e.key === "ArrowRight" ? next :
-      e.key === " " && e.target === screen ? play : null;
+      e.key === " " && (e.target === screen || e.target === caption) ? play : null;
     if (!action) return;
     e.preventDefault();
     if (!e.repeat) action.click();

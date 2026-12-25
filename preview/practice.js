@@ -260,6 +260,7 @@ narrowScreen.addEventListener("change", () => {
 window.addEventListener("hashchange", closeExtras);
 let design, work, pageKey;
 let artView = "art";
+let saverSequence = null;
 const tealArt =
   new URLSearchParams(location.search).get("wallpaper") !== "image";
 function viewSwitch() {
@@ -1003,7 +1004,7 @@ function browseArt(event) {
 document.addEventListener("keydown", browseArt);
 
 function updateArtNavigation(w) {
-  const order = artView === "index" ? filteredWorks : desktopSequence();
+  const order = saverSequence || (artView === "index" ? filteredWorks : desktopSequence());
   const sequence = order.includes(w) ? order : indexWorks;
   const n = sequence.indexOf(w);
   const prev = sequence[(n + sequence.length - 1) % sequence.length],
@@ -1147,6 +1148,7 @@ function render() {
   main.replaceChildren();
   design = Object.hasOwn(sections, section) ? section : "film";
   work = slug ? sections[design].find((w) => w._slug === slug) : null;
+  if (design !== "art" || !work) saverSequence = null;
   if (design === "art" && !work) artView = slug === "index" ? "index" : "art";
   if (design === "film" && !work) filmIndex = slug === "index";
   pageKey =

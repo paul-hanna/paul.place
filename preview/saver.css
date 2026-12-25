@@ -77,3 +77,36 @@ html:has(.artSaver) { overflow: hidden; }
   .saverControls { transition: opacity .4s; }
   @keyframes saverIn { from { opacity: 0; } }
 }
+
+/* Inset taskbar clock. On phones, give the two tabs and the monitor priority. */
+.artDesk .taskClock {
+  flex: none;
+  align-self: center;
+  padding: 6px 9px;
+  line-height: 16px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px white;
+}
+@media (min-width: 761px) {
+  .artDesk .a-task:has(.taskClock) .workStatus {
+    flex-shrink: 1;
+    display: block;
+    line-height: 21px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+.saverLabel a {
+  text-decoration: underline 1px #aaa;
+  text-underline-offset: .22em;
+  padding-block: 6px;
+}
+.saverLabel a:hover, .saverLabel a:focus-visible { color: #ffff80; text-decoration-color: currentColor; }
+@media (hover: hover) and (pointer: fine) {
+  .artSaver.idle .saverLabel:has(a):not(:hover,:focus-within) { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .saverLabel:has(a) { transition: opacity .4s; }
+}
