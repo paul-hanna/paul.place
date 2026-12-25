@@ -2398,7 +2398,7 @@ body.d8 {
 }
 
 /* Credits and correspondence */
-.filmContact, .filmRelated {
+.filmContact {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -2406,48 +2406,22 @@ body.d8 {
   color: var(--ink);
   font: 15px/1.4 Arial, sans-serif;
   letter-spacing: -.025em;
-}
-.filmContact {
   justify-content: space-between;
   margin-top: clamp(24px, 3vw, 50px);
   padding-top: 16px;
   border-top: 1px solid #1f211e45;
 }
-.filmContact span, .filmRelated > span { color: #62635d; }
+.filmContact span { color: #62635d; }
 .filmContact span a { margin-left: .6em; color: var(--ink); }
-.filmContact a, .filmRelated a {
+.filmContact a {
   text-decoration: underline 1px #1f211e65;
   text-underline-offset: 3px;
 }
-.filmContact a:hover, .filmRelated a:hover { text-decoration-color: currentColor; }
-.filmRelated {
-  padding: 0 0 clamp(15px, 1.5vw, 28px);
-  font-size: 14px;
-}
-.filmRelated > span {
-  color: inherit;
-  font: italic 20px/1 Times, serif;
-  letter-spacing: -.04em;
-}
+.filmContact a:hover { text-decoration-color: currentColor; }
 .d8 .sequence img[width], .d8 .campaign img[width] { height: auto; }
 @media (max-width: 760px) {
   .filmContact { font-size: 14px; flex-direction: column; gap: 14px; }
   .filmContact span a { display: block; margin: 4px 0 0; }
-  .filmRelated {
-    gap: 0 clamp(10px, 3.5vw, 20px);
-    margin-top: -6px;
-    padding-bottom: 10px;
-  }
-  .filmRelated a { padding-block: 10px; }
-  /* Keep the photographer credit with the project credits on small screens. */
-  .project:has(> .filmRelated + .campaignCredit) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .filmRelated + .campaignCredit { grid-row: 2; margin-bottom: 14px; }
-}
-@media (max-width: 440px) {
-  .filmRelated .relatedBrand { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .d8 figure[data-still] :is(img, picture) + img { transition: none; }

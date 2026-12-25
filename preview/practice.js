@@ -1,5 +1,3 @@
-// Keep these trials in the opt-in preview until publication.
-const tryUpdates = document.documentElement.hasAttribute("data-preview");
 const campaign = catalog.film.items.find((w) => w._slug === "vellum-campaign-shoot");
 const selectedFilms = [
   ...[1, 2, 0, 3, 5, 7, 6, 9].map((i) => works[i]),
@@ -55,21 +53,6 @@ function filmContact() {
     <a href="mailto:${contact}">${contact}</a>
     <span>Representation <a href="tel:${phone}">${management.name} · ${management.company}</a></span>
   </footer>`;
-}
-
-function relatedFilms(w) {
-  const siblings = w.related?.map(id => films.find(f => f._slug === id)).filter(Boolean);
-  if (!siblings?.length) return "";
-  const links = siblings.map(f => {
-    // Keep the full accessible name when the page title already names the client.
-    const label = w.title.startsWith("Vellum ")
-      ? safe(f.title).replace(/^Vellum (?:- )?/, '<span class="relatedBrand">$&</span>')
-      : safe(f.title);
-    return link(f, label);
-  });
-  return `<nav class="filmRelated" aria-label="Related projects">
-    <span>Related</span>${links.join("")}
-  </nav>`;
 }
 
 function filmRuntime(w) {
@@ -145,7 +128,7 @@ function filmDirectory() {
   main.innerHTML =
     filmNav() +
     `<div class="filmLibrary"><div class="filmRows">${rows}</div><a class="previewStill" tabindex="-1" aria-hidden="true"></a></div>`;
-  if (tryUpdates) main.insertAdjacentHTML("beforeend", filmContact());
+  main.insertAdjacentHTML("beforeend", filmContact());
   const preview = main.querySelector(".previewStill");
   const links = [...main.querySelectorAll(".filmRows a")];
   const sections = main.querySelectorAll(".filmRows section");
@@ -161,9 +144,7 @@ function filmDirectory() {
           : w.src;
     links.forEach((a, i) => a.classList.toggle("previewing", w === ordered[i]));
     preview.href = url(w);
-    const frame = tryUpdates
-      ? `<picture><source media="(max-width: 1600px)" srcset="${thumb(w)}">${img(src)}</picture>`
-      : img(src);
+    const frame = `<picture><source media="(max-width: 1600px)" srcset="${thumb(w)}">${img(src)}</picture>`;
     preview.innerHTML = `<div class="filmFrame">${frame}</div><div class="filmCaption"><strong>${safe(w.title)}</strong><p>${safe(w.sub)}</p></div>`;
   }
   links.forEach((a, i) => {
@@ -267,7 +248,7 @@ document.addEventListener("keydown", (event) => {
     event.key === "Escape" &&
     moreMenu.getAttribute("aria-expanded") === "true"
   ) {
-    if (tryUpdates) event.preventDefault();
+    event.preventDefault();
     closeExtras();
     moreMenu.focus();
   }
@@ -476,7 +457,7 @@ function contents() {
   const readable = () => list.filter((t) => t.body);
   const tabsList = [...night.querySelectorAll("[data-category]")];
   const links = [...titles.querySelectorAll("a")];
-  const hideSnapshot = tryUpdates ? journalSnapshots(night, all, links) : null;
+  const hideSnapshot = journalSnapshots(night, all, links);
   const open = (t) => {
     if (t === work) scrollTo(0, 0);
     else if (t.body) navigate(url(t));
@@ -489,7 +470,7 @@ function contents() {
     tabsList.forEach((tab, i) => tab.classList.toggle("lit", genres[i] === g));
   }
   function filter(g) {
-    hideSnapshot?.();
+    hideSnapshot();
     genre = g;
     list = all.filter((t) => t.category === g.title);
     tabsList.forEach((tab, i) =>
@@ -546,8 +527,8 @@ function contents() {
       step(e.key === "ArrowRight" ? 1 : -1);
   });
   refreshWriting = () => {
-    hideSnapshot?.();
-    if (tryUpdates && !work) markJournals(all, links);
+    hideSnapshot();
+    if (!work) markJournals(all, links);
     if (directLinks && !work) {
       const category = genres.find(g => "#" + g._slug === location.hash);
       if (category) filter(category);
@@ -664,22 +645,21 @@ function filmPage(w) {
     filmIndex || !selectedFilms.includes(w)
       ? `<a href="${pageLink("film", "index")}">← All work</a>`
       : `<a href="${pageLink("film")}">← Selected</a>`;
-  const related = tryUpdates ? relatedFilms(w) : "";
-  const heading = `<div class="credits"><h1>${w.title}</h1><p>${w.sub}</p></div>` + related;
-  const watch = "Watch film" + (tryUpdates ? filmRuntime(w) : "");
+  const heading = `<div class="credits"><h1>${w.title}</h1><p>${w.sub}</p></div>`;
+  const watch = "Watch film" + filmRuntime(w);
   const dimensions = {
     fallout: [1600, 900], "rightwhereyouwantme": [1790, 1080],
     "movies-in-the-daytime": [1600, 900], alchemical: [2560, 912],
     "creative-liberties": [1920, 1012], "vellum-campaign-shoot": [2000, 2020],
   }[w._slug];
-  const still = (src, lower) => tryUpdates && dimensions
+  const still = (src, lower) => dimensions
     ? galleryStill(src, dimensions, lower) : img(src);
   const poster = w.link
     ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener">${img(cover, w.title)}<span class="filmPlay">Visit film website${newTabIcon}</span></a>`
     : !w.embed && !w.video
       ? `<button class="poster" data-photo="${cover}" aria-label="Enlarge photograph">${img(cover)}</button>`
       : `<button class="poster" data-play aria-label="${watch} — ${safe(w.title)}">
-    ${tryUpdates && filmThumb(cover) !== cover
+    ${filmThumb(cover) !== cover
       ? `<picture><source media="(max-width: ${photos.length > 1 ? 1440 : 900}px)" srcset="${filmThumb(cover)}">${img(cover)}</picture>`
       : img(cover)}
     <span class="filmPlay"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path d="M19 14.5 34 24 19 33.5Z" fill="#171914"/></svg>${watch}</span>
@@ -842,12 +822,10 @@ function renderHome() {
   if (design === "film") {
     if (filmIndex) return filmDirectory();
     main.innerHTML = filmNav() + issue(selectedFilms, "", {
-      selectedLayout: true, deferStills: tryUpdates,
+      selectedLayout: true, deferStills: true,
     });
-    if (tryUpdates) {
-      main.insertAdjacentHTML("beforeend", filmContact());
-      prepareFilmHovers();
-    }
+    main.insertAdjacentHTML("beforeend", filmContact());
+    prepareFilmHovers();
     return;
   }
   if (design === "writing") return contents();
@@ -858,7 +836,7 @@ function renderHome() {
     // Keep each window's original coordinates, drag state and minimize controls.
     const windows = new Map(desktopWorks.map((w, i) => [w, desk.children[i]]));
     desktopDetails(windows);
-    if (tryUpdates) enableTiling(desk);
+    enableTiling(desk);
     const arrange = () => desk.append(...desktopSequence().map(w => windows.get(w)));
     if (narrowScreen.matches) arrange();
     narrowScreen.addEventListener("change", arrange);
@@ -988,7 +966,7 @@ document.addEventListener("keydown", (event) => {
   if (event.altKey || event.metaKey || event.ctrlKey || panel.open) return;
   const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!step) return;
-  if (tryUpdates && !viewer.open && !event.target.closest(".photoNavigator")) return;
+  if (!viewer.open && !event.target.closest(".photoNavigator")) return;
   const container = viewer.open ? viewer : main.querySelector(".photoNavigator");
   const button = container?.querySelector(`[data-step="${step}"]`);
   if (!button) return;
@@ -1013,7 +991,7 @@ function browseArt(event) {
   event.preventDefault();
   if (!event.repeat) target.click();
 }
-if (tryUpdates) document.addEventListener("keydown", browseArt);
+document.addEventListener("keydown", browseArt);
 
 function updateArtNavigation(w) {
   const order = artView === "index" ? filteredWorks : desktopSequence();

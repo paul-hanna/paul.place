@@ -25,10 +25,6 @@ const catalog = {
         ],
         "embed": "https://player.vimeo.com/video/1176290293?badge=0&autopause=0&player_id=0&app_id=58479",
         "image": "images/works/vellum-find-time-for-you.png",
-        "related": [
-          "vellum-product-launch",
-          "vellum-campaign-shoot"
-        ],
         "sub": "Director, Writer, Producer · 2026",
         "durationSeconds": 60,
         "_slug": "vellum-find-time-for-you"
@@ -48,10 +44,6 @@ const catalog = {
         ],
         "embed": "https://player.vimeo.com/video/1154409548?badge=0&autopause=0&player_id=0&app_id=58479",
         "image": "images/works/vellum-product-launch.png",
-        "related": [
-          "vellum-find-time-for-you",
-          "vellum-campaign-shoot"
-        ],
         "sub": "Director, Writer, Soundtrack · 2026",
         "durationSeconds": 135,
         "_slug": "vellum-product-launch"
@@ -366,10 +358,6 @@ const catalog = {
           "images/works/vellum-campaign-shoot-2.jpg",
           "images/works/vellum-campaign-shoot-3.jpg",
           "images/works/vellum-campaign-shoot-4.jpg"
-        ],
-        "related": [
-          "vellum-find-time-for-you",
-          "vellum-product-launch"
         ],
         "sub": "Creative Director, Editor · 2026",
         "_slug": "vellum-campaign-shoot"
