@@ -192,11 +192,7 @@ function setupGuestbook(night) {
     const item = entries[index];
     controls.hidden = entries.length < 2;
     if (!item) {
-      notes.innerHTML = `
-        <div class="bookPlate">
-          <div class="bookPlanet">${guestStamp("planet")}<i>✧</i><i>✦</i><i>✧</i><i>✦</i></div>
-          <div>Paul’s Place</div><p>Be the first to sign.</p>
-        </div>`;
+      notes.textContent = "No entries yet.";
       return;
     }
     notes.innerHTML = `

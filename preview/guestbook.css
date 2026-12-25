@@ -17,7 +17,7 @@
 .night.signing > :is(.sky,.genres,.library,.writingFooter) { display: none; }
 .guestbook [hidden] { display: none !important; }
 .guestbook {
-  width: min(840px, 100%);
+  width: min(492px, 100%);
   margin-block: auto;
   padding: clamp(20px,4vh,56px) 0 22px;
   text-align: center;
@@ -42,7 +42,7 @@
   --blue: #0c1759;
   display: grid;
   color: var(--blue);
-  grid-template-columns: repeat(2,minmax(0,1fr));
+  grid-template-columns: minmax(0,1fr);
   border: 5px solid #39126c;
   background: #39126c;
   border-radius: 10px;
@@ -51,16 +51,15 @@
 .bookPage {
   background: var(--paper);
   position: relative;
-  padding: clamp(22px,3vw,38px);
+  grid-area: 1 / 1;
+  border-radius: 5px;
+  padding: clamp(22px,3vw,32px);
   min-width: 0;
   box-shadow: 0 2px #c0b9a5,0 3px #f3efdc,0 4px #adac9e,0 5px #f3efdc;
 }
 .visitors {
   display: flex;
   flex-direction: column;
-  border-radius: 6px 0 0 6px;
-  background: linear-gradient(90deg,transparent 84%,#996e331a 96%,#8b6e3a47 100%),var(--paper);
-  border-right: 1px solid #8c7957;
   justify-content: center;
 }
 .visitors::after {
@@ -73,31 +72,11 @@
   background: linear-gradient(to right,#ad113e,#fb305d 13%,#ce184c 75%,#92123b);
   clip-path: polygon(0 0,100% 0,100% 100%,50% 78%,0 100%);
 }
-.signPage {
-  background: linear-gradient(90deg,#5a351e38,#b796560e 8%,transparent 18%),var(--paper);
-  border-radius: 0 6px 6px 0;
-  text-align: left;
-}
-.bookNotes { min-height: 0; max-height: 370px; overflow: auto; overflow-wrap: anywhere; }
-.bookPlate {
-  position: relative;
-  margin: 28px auto;
-  padding: 44px 10px 52px;
-  width: 90%;
-  box-shadow: inset 0 0 0 1px #78749d;
-  outline: 3px double #78749d;
-  outline-offset: -6px;
-  font: bold italic clamp(32px,3.5vw,44px)/1 Times,serif;
-  letter-spacing: -.055em;
-}
-.bookPlate p { margin-top: 16px; font: 18px/1.25 Times; letter-spacing: -.02em; }
-.bookPlanet { position: relative; width: 146px; height: 100px; margin: 0 auto 12px; }
-.bookPlanet svg { width: 96px; }
-.bookPlanet i { font: normal 23px/1 Times; position: absolute; }
-.bookPlanet i:first-of-type { top: 12px; left: 9px; }
-.bookPlanet i:nth-of-type(2) { top: 2px; right: 18px; font-size: 16px; }
-.bookPlanet i:nth-of-type(3) { bottom: 12px; right: 10px; }
-.bookPlanet i:last-of-type { bottom: 6px; left: 25px; font-size: 13px; }
+.signPage { text-align: left; }
+.showSign .visitors { display: none; }
+/* Reserve the form's height so the tabs stay put when switching to Read. */
+.guestbook:not(.showSign) .signPage { visibility: hidden; }
+.bookNotes { min-height: 0; overflow-wrap: anywhere; font: italic 22px/1.3 Times,serif; }
 .bookPage h2, .bookReceipt h3 {
   font: bold italic 32px/1 Times,serif;
   letter-spacing: -.045em;
@@ -165,19 +144,15 @@
 .bookNotes article strong { display: block; text-align: right; margin-top: 1em; font: bold italic 24px Times; }
 .turnPages { margin-top: 22px; font: 14px monospace; }
 .bookBack { display: inline-block; margin-top: 24px; font-size: 18px; }
-.bookSwitch { display: none; }
+.bookSwitch { display: flex; justify-content: center; gap: 3px; margin-bottom: 12px; }
+.bookSwitch button { min-width: 92px; }
 @media(max-width:760px){
   .writingFooter { gap: 8px; }
   .night.signing { padding-inline: 14px; }
   .guestbook { max-width: 436px; }
   .bookHeading { margin-bottom: 16px; }
-  .bookSwitch { display: flex; justify-content: center; gap: 3px; margin-bottom: 12px; }
-  .bookSwitch button { min-width: 92px; }
-  .bookSpreads { display: block; }
-  .bookPage { background: var(--paper); border: none; border-radius: 5px; padding: 21px clamp(14px,5vw,24px); }
+  .bookPage { padding: 21px clamp(14px,5vw,24px); }
   .bookPage h2 { font-size: 28px; }
-  .showSign .visitors, .guestbook:not(.showSign) .signPage { display: none; }
   .bookPage form { gap: 11px; }
   .bookSubmit small { font-size: 13px; }
-  .bookNotes { max-height: none; }
 }
