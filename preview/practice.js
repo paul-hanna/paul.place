@@ -504,6 +504,8 @@ function contents() {
   reader
     .querySelectorAll("button")
     .forEach((btn, i) => (btn.onclick = () => step(i ? 1 : -1)));
+  const updateTools = window.setupReaderTools?.(night, reader);
+  const updateGuestbook = window.setupGuestbook?.(night);
   const backLink = reader.querySelector("nav a");
   let returningToCategories = false;
   backLink.onclick = (e) => {
@@ -522,7 +524,10 @@ function contents() {
       e.metaKey
     )
       return;
-    if (e.key === "Escape") navigate(pageLink("writing"));
+    if (e.key === "Escape" && !e.defaultPrevented) {
+      if (night.classList.contains("maximized")) reader.querySelector(".readerMaximize").click();
+      else navigate(pageLink("writing"));
+    }
     if (e.key === "ArrowRight" || e.key === "ArrowLeft")
       step(e.key === "ArrowRight" ? 1 : -1);
   });
@@ -539,6 +544,8 @@ function contents() {
     reader.hidden = !work;
     titles.hidden = !!work;
     night.classList.toggle("reading", !!work);
+    updateTools?.(work);
+    updateGuestbook?.();
     if (work) {
       if (
         document.activeElement !== document.body &&
@@ -551,6 +558,7 @@ function contents() {
         ),
       );
       read(work);
+      window.preparePrint?.(reader.querySelector(".copy"), work);
       const pane = reader.querySelector(".readingPane");
       pane.scrollTop = 0;
       reader.querySelector(".statementRail")?.remove();
@@ -842,6 +850,7 @@ function renderHome() {
     narrowScreen.addEventListener("change", arrange);
   }
   main.insertAdjacentHTML("afterbegin", viewSwitch());
+  if (desk) window.setupScreenSaver?.(desk);
 }
 const chromeTitles = new URLSearchParams(location.search).get("titles") === "chrome";
 function read(w) {

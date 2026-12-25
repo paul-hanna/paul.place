@@ -151,6 +151,29 @@ function getOgType(sectionKey, item) {
   return 'article';
 }
 
+// Short search descriptions for films without on-page prose. Published copy takes precedence.
+const FILM_VIDEO_DESCRIPTIONS = {
+  'vellum-find-time-for-you': '“Find time for you” is a one-minute commercial I wrote, directed, and produced for Vellum in 2026.',
+  'vellum-product-launch': 'I wrote, directed, and scored Vellum’s 2026 product launch film.',
+  'fallout': 'I directed, produced, and edited the black-and-white music video for Low.bō’s “FALLOUT” (2025).',
+  'rightwhereyouwantme': 'A model poses for a painting class in Issadora Ava’s 2025 music video for “rightwhereyouwantme.”',
+  'movies-in-the-daytime': 'I directed, produced, and edited the music video for Isa Bruder’s “Movies in the Daytime” (2025).',
+  'alchemical': 'I directed and edited the music video for Rachel Bochner’s “Alchemical” (2024).',
+  'creative-liberties': 'I directed, produced, and edited the music video for Rachel Bochner’s “Creative Liberties” (2024).',
+  'absence': '“Absence” is a two-minute narrative short I wrote, directed, and edited in 2024.',
+  'o-superman': 'I wrote, directed, produced, and edited “O Superman,” a 2023 narrative short film.',
+  'hallway': '“Hallway” is an experimental short film I wrote, directed, and edited in 2023.',
+  'the-unavailable-memory-of': '“The Unavailable Memory of” is a 2022 narrative short film that screened at the Camera Obscura Film Festival.',
+  'circonstances': '“Circonstances” is a 2022 short film I directed, shot, and edited.',
+  'monday': '“Monday” is a 2021 narrative short I wrote, directed, produced, and edited.',
+  'our-hero-balthazar': 'I worked as an associate producer on the narrative film “Our Hero, Balthazar” (2026).',
+  'jersey-in-july': 'I coordinated production on the music video for Dom Innarella’s “Jersey in July” (2025).',
+  'proud-of-me': 'I produced the 2023 music video for Eva Westphal’s “Proud of Me.”',
+  'you-me-and-her': 'I produced the music video for “You, Me, and Her” by Black Hibiscus (2023).',
+  'free-money': '“Free Money” is a feature documentary that screened at the 2022 Toronto International Film Festival.',
+  'angel-numbers': 'I directed and edited the official visualizer for Rachel Bochner’s “Angel Numbers” (2024).',
+};
+
 function itemLd(item, slug, sectionKey) {
   const type = getSchemaType(sectionKey, item);
   const ld = {
@@ -161,7 +184,8 @@ function itemLd(item, slug, sectionKey) {
     "author": { "@type": "Person", "name": "Paul Hanna", "@id": DOMAIN + "#paulhanna" },
     "inLanguage": "en"
   };
-  if (type === 'VideoObject' || type === 'Film') {
+  if ((type === 'VideoObject' || type === 'Film') &&
+      (sectionKey !== 'film' || item.roles?.includes('Director'))) {
     ld.director = { "@type": "Person", "name": "Paul Hanna", "@id": DOMAIN + "#paulhanna" };
   }
   if (type === 'VideoObject') {
@@ -174,7 +198,9 @@ function itemLd(item, slug, sectionKey) {
   // VideoObject: only use a real prose description — credit lines (sub) are not descriptions
   let desc;
   if (type === 'VideoObject') {
-    desc = item.description ? truncate(stripHtml(stripContactParagraph(item.description)), 300) : null;
+    const prose = item.description || (sectionKey === 'film' && FILM_VIDEO_DESCRIPTIONS[slug]);
+    desc = prose ? truncate(stripHtml(stripContactParagraph(prose)), 300) : null;
+    if (!desc) console.warn(`  ⚠  Missing description on VideoObject: /${slug}`);
   } else {
     desc = item.description ? truncate(stripHtml(stripContactParagraph(item.description)), 300)
          : cleanBody ? truncate(stripHtml(cleanBody), 300)
@@ -232,7 +258,8 @@ function itemListLd(sectionKey, section) {
 
 // Reuse the preview shell and assets, retaining crawlable URLs on the live site.
 const template = fs.readFileSync(path.join(ROOT, 'preview/index.html'), 'utf8');
-const assets = template.slice(template.indexOf('<link rel="stylesheet"'), template.indexOf('</head>')).trim();
+const assets = template.slice(template.indexOf('<link rel="stylesheet"'), template.indexOf('</head>'))
+  .split('\n').filter(line => !line.includes('data-preview-only')).join('\n').trim();
 const SPA_BODY = template.split('<body>')[1].split('</body>')[0].trim()
   .replace('href="#film" class="signature"', 'href="/" class="signature"')
   .replace('href="#film"', 'href="/film"')
@@ -357,11 +384,6 @@ for (const [slug, entry] of Object.entries(slugMap)) {
     ],
     noscriptContent: nsc,
   }));
-
-  // Warn about VideoObject items missing a prose description
-  if (getSchemaType(entry.sectionKey, item) === 'VideoObject' && !item.description) {
-    console.warn(`  ⚠  Missing description on VideoObject: /${slug}`);
-  }
 
   // Warn about related links that don't resolve
   if (item.related) {

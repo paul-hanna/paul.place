@@ -1,0 +1,145 @@
+
+/* Match the reader's bevels and retain a single row on small screens. */
+.reading .reader nav { flex-wrap: nowrap; }
+.reading .reader nav .readerTool {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  padding: 0 7px;
+  color: #101624;
+  touch-action: manipulation;
+}
+.reading .reader nav .readerTool:active {
+  border-style: inset;
+  background: #c9dafa;
+}
+.readerTool:active svg { transform: translate(1px, 1px); }
+.readerTool:focus-visible { outline: 1px dotted #101624; outline-offset: -5px; }
+@media (max-width: 760px) {
+  .reading .reader nav .readerMaximize { display: none; }
+}
+@media (max-width: 360px) {
+  .reading .reader nav { gap: 3px; padding-inline: 3px; }
+  .reading .reader nav .backIndex { gap: 4px; padding-inline: 7px; }
+}
+@media screen and (min-width: 761px) {
+  .night.reading.maximized {
+    display: flex;
+    min-height: 0;
+    height: calc(100dvh - var(--mast));
+    padding: 0;
+    background: #fffef9;
+  }
+  .night.reading.maximized > :is(.stars, .sky, .genres) { display: none; }
+  .maximized .reader { flex: 1; margin: 0; border: none; box-shadow: none; }
+  .maximized .readerBody { flex: 1; }
+  .maximized .readingPane { overscroll-behavior-y: contain; }
+  .night.maximized .copy {
+    max-width: 82ch;
+    padding: 6vh clamp(28px, 4vw, 56px) 8vh;
+  }
+}
+
+
+/* A reading copy for paper and PDF. The named page only applies to open pieces. */
+.printByline, .printSource { display: none; }
+@page writing-page {
+  margin: 19mm 22mm;
+  @bottom-center {
+    content: counter(page);
+    font: 9pt Times, serif;
+  }
+}
+@media print {
+  body.literary:has(.night.reading) {
+    page: writing-page;
+    background: white;
+    color: black;
+    margin: 0;
+    overflow: visible;
+  }
+  body.literary:has(.night.reading) > :not(main),
+  .night.reading > :not(.library),
+  .night.reading .library > :not(.reader),
+  .night.reading .reader > :not(.readerBody),
+  .night.reading .readerBody > :not(.readingPane),
+  .night.reading .copy > a:last-child,
+  .night.reading .chromeTitle::before,
+  .night.reading .chromeTitle::after { display: none !important; }
+
+  body.literary:has(.night.reading) main,
+  .night.reading,
+  .night.reading :is(.library, .reader, .readerBody, .readingPane, .copy) {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    width: auto !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    color: black;
+    border: none;
+    box-shadow: none;
+    background: white;
+  }
+  .night.reading .reader article.copy {
+    font: 11.5pt/1.4 Times, "Times New Roman", serif;
+    max-width: 40em !important;
+    margin-inline: auto !important;
+    orphans: 3;
+    widows: 3;
+  }
+  .night.reading .copy h1 {
+    display: block;
+    margin: 0;
+    font: italic 26pt/1.04 Times, "Times New Roman", serif;
+    letter-spacing: -.035em;
+    break-after: avoid;
+  }
+  .night.reading .copy h1 span {
+    padding: 0;
+    background: none;
+    filter: none;
+    -webkit-text-stroke: 0;
+    color: black;
+  }
+  .night.reading .copy > small {
+    text-align: left;
+    margin: 8pt 0 16pt;
+    padding-bottom: 9pt;
+    border-bottom: .5pt solid;
+    font: 9.5pt/1.35 Arial, sans-serif;
+    color: black;
+    break-after: avoid;
+  }
+  .night.reading .printByline { display: inline; font-weight: bold; }
+  .night.reading .copy .printSource {
+    display: block;
+    margin-top: 2pt;
+    text-decoration: none;
+    font-size: 8.5pt;
+  }
+  .night.reading .copy pre {
+    width: auto;
+    font-size: 11pt;
+    line-height: 1.3;
+  }
+  .night.reading .copy pre .indent {
+    display: inline;
+    font: inherit;
+  }
+  .night.reading .copy :is(img.writingImage, img.journalPhoto) {
+    display: block;
+    max-width: 100%;
+    max-height: 90mm;
+    width: auto;
+    height: auto;
+    margin: 12pt auto 16pt;
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .night.reading .copy :is(blockquote, .journalNote) { break-inside: avoid; }
+}
