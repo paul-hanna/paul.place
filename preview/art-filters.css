@@ -1,0 +1,70 @@
+/* Explorer-style medium toolbar. Keep Film's text filters independent. */
+.artIndex .viewSwitch .mediumFilters {
+  gap: 2px;
+  padding-left: 7px;
+  border-left: 2px groove #eee;
+}
+.artIndex .viewSwitch .mediumFilters button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px clamp(7px, 1vw, 16px);
+  font: 13px/1.2 var(--system-font);
+  letter-spacing: normal;
+  text-decoration: none;
+  color: #111;
+  touch-action: manipulation;
+}
+.artIndex .mediumFilters button::before {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: var(--medium-icon) center/contain no-repeat;
+  image-rendering: pixelated;
+}
+.artIndex .mediumFilters button:first-child { --medium-icon: url("icon-folder.svg"); }
+.artIndex .mediumFilters button:nth-child(2) { --medium-icon: url("icon-globe.svg"); }
+.artIndex .mediumFilters button:nth-child(3) { --medium-icon: url("icon-film.svg"); }
+.artIndex .mediumFilters button:nth-child(4) { --medium-icon: url("icon-cube.svg"); }
+@media (hover: hover) {
+  .artIndex .viewSwitch .mediumFilters button:hover {
+    box-shadow: inset 1px 1px white, inset -1px -1px #707070;
+  }
+}
+.artIndex .viewSwitch .mediumFilters button:is([aria-pressed=true], :active) {
+  background: repeating-conic-gradient(#ddd 0 25%, #f7f7f7 0 50%) 0 0 / 2px 2px;
+  box-shadow: var(--pressed);
+}
+.artIndex .mediumFilters button:focus-visible {
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+@media (max-width: 760px) {
+  .artIndex .viewSwitch .mediumFilters {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    justify-content: stretch;
+    margin: 0;
+    width: 100%;
+    padding: 4px 0 0;
+    border: 0;
+    border-top: 2px groove #eee;
+  }
+  .artIndex .viewSwitch .mediumFilters button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 5px 3px;
+    text-wrap: balance;
+  }
+}
+@media (max-width: 500px) {
+  .artIndex .viewSwitch .mediumFilters button {
+    flex-direction: column;
+    gap: 4px;
+    padding-block: 6px;
+    font-size: 12px;
+  }
+}
