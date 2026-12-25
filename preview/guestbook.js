@@ -164,7 +164,7 @@ function setupGuestbook(night) {
               <label title="${id}"><input type="radio" name="stamp" value="${id}" aria-label="${id}" ${i ? "" : "checked"}>${guestStamp(id)}</label>`).join("")}</div>
           </fieldset>
           <div class="bookSubmit">
-            <button type="submit">Sign</button><small>Notes appear here after I approve them.</small>
+            <button type="submit">Sign</button><small>Let me read it first.</small>
           </div>
           <p class="bookWarning" role="alert"></p>
         </form>
