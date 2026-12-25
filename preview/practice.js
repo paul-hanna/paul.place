@@ -1271,6 +1271,9 @@ function about() {
   const agent = a.management;
   const reel = a.links.find((l) => l.label === "Director Reel");
   const profiles = a.links.filter((l) => l !== reel);
+  const showIcons = !document.documentElement.hasAttribute("data-extras");
+  const profileLink = ({ href, label }) =>
+    `<a href="${href}" target="_blank" rel="noopener"${showIcons ? "" : ' aria-description="Opens in a new tab"'}>${safe(label)}${showIcons ? newTabIcon : ""}</a>`;
   openPanel(`
     <article class="profile">
       <figure class="polaroid"><img src="paul-polaroid.jpg?v=sdr" alt="Paul Hanna holding a guitar in front of a mirror" width="804" height="976"></figure>
@@ -1285,8 +1288,8 @@ function about() {
         </section>
       </div>
       <nav class="profileLinks" aria-label="Résumé and links">
-        <div><a href="../${a.resume}" target="_blank" rel="noopener">Résumé</a><a href="${reel.href}" target="_blank" rel="noopener">Director Reel${newTabIcon}</a></div>
-        <div>${profiles.map((l) => `<a href="${l.href}" target="_blank" rel="noopener">${l.label}${newTabIcon}</a>`).join("")}</div>
+        <div><a href="../${a.resume}" target="_blank" rel="noopener">Résumé</a>${profileLink(reel)}</div>
+        <div>${profiles.map(profileLink).join("")}</div>
       </nav>
     </article>`);
 }
