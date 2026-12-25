@@ -1,3 +1,5 @@
+// Only the preview shell opts in. Published project pages use the same script.
+const previewUpdates = document.documentElement.hasAttribute("data-preview");
 const campaign = catalog.film.items.find((w) => w._slug === "vellum-campaign-shoot");
 const selectedFilms = [
   ...[1, 2, 0, 3, 5, 7, 6, 9].map((i) => works[i]),
@@ -20,7 +22,11 @@ const films = [
 let filmIndex = false;
 let filmList = films;
 function filmNav() {
-  return `<nav class="viewSwitch filmViews" aria-label="Film view"><a href="${pageLink("film")}" ${!filmIndex ? 'aria-current="page"' : ""}>Selected</a><a href="${pageLink("film", "index")}" ${filmIndex ? 'aria-current="page"' : ""}>All work <sup>${films.length}</sup></a></nav>`;
+  const reelLink = previewUpdates
+    ? `<button type="button" data-reel class="mobileReel" aria-label="Play director reel">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="currentColor"/><path d="M6 4.5v7L12 8z" fill="var(--paper)"/></svg>Reel</button>`
+    : "";
+  return `<nav class="viewSwitch filmViews" aria-label="Film view"><a href="${pageLink("film")}" ${!filmIndex ? 'aria-current="page"' : ""}>Selected</a><a href="${pageLink("film", "index")}" ${filmIndex ? 'aria-current="page"' : ""}>All work <sup>${films.length}</sup></a>${reelLink}</nav>`;
 }
 // Keep the visible order, the filters and project-to-project navigation in sync.
 function collectionFilters(groups, label, update) {
@@ -210,7 +216,7 @@ let artView = "art";
 const tealArt =
   new URLSearchParams(location.search).get("wallpaper") !== "image";
 function viewSwitch() {
-  return `<nav class="viewSwitch" aria-label="Art view"><a href="${pageLink("art")}" ${artView === "art" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12H1V2H13V6M1 5H13"/><rect x="5" y="6" width="12" height="10"/><path d="M5 9H17"/></svg>Desktop</a><a href="${pageLink("art", "index")}" ${artView === "index" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h4v3H1zm6 0h10v3H7zM1 8h4v3H1zm6 0h10v3H7zM1 14h4v3H1zm6 0h10v3H7z"/></svg>Index</a></nav>`;
+  return `<nav class="viewSwitch" aria-label="Art view"><a href="${pageLink("art")}" ${artView === "art" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M5 12H1V2H13V6M1 5H13"/><rect x="5" y="6" width="12" height="10"/><path d="M5 9H17"/></svg>Desktop</a><a href="${pageLink("art", "index")}" ${artView === "index" ? 'aria-current="page"' : ""}><svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor"><path d="M1 2h4v3H1zm6 0h10v3H7zM1 8h4v3H1zm6 0h10v3H7zM1 14h4v3H1zm6 0h10v3H7z"/></svg>${previewUpdates ? `Full index (${indexWorks.length})` : "Index"}</a></nav>`;
 }
 const pages = new Map(),
   positions = new Map();
@@ -231,6 +237,50 @@ function externalLabel(label) {
   return safe(label.trim()).replace(/\S+$/, word =>
     `<span class="linkEnd">${word}${newTabIcon}</span>`);
 }
+
+// Keep one place per piece, scoped to this tab. Anchor to the paragraph
+// as well as its offset so that images loading above it don't move the reader.
+const bookmarks = new Map();
+function rememberReading() {
+  if (!previewUpdates || design !== "writing" || !work) return;
+  const pane = main.querySelector(".readingPane");
+  if (!pane) return;
+  const children = [...pane.firstElementChild.children];
+  const top = pane.getBoundingClientRect().top;
+  const index = children.findIndex(el => el.getBoundingClientRect().bottom > top);
+  const mark = {
+    top: pane.scrollTop,
+    index,
+    offset: index < 0 ? 0 : children[index].getBoundingClientRect().top - top,
+  };
+  const key = "reading:" + work._slug;
+  bookmarks.set(key, mark);
+  try { sessionStorage.setItem(key, JSON.stringify(mark)); } catch {}
+}
+
+function resumeReading(pane, piece) {
+  const key = "reading:" + piece._slug;
+  let mark = bookmarks.get(key);
+  if (!mark) {
+    try { mark = JSON.parse(sessionStorage.getItem(key)); } catch {}
+  }
+  if (!mark?.top) return;
+  const copy = pane.firstElementChild;
+  const anchor = copy.children[mark.index];
+  function restore() {
+    pane.scrollTop = anchor
+      ? pane.scrollTop + anchor.getBoundingClientRect().top - pane.getBoundingClientRect().top - mark.offset
+      : mark.top;
+  }
+  restore();
+  const pending = [...copy.querySelectorAll("img")].filter(img => !img.complete);
+  if (!pending.length) return;
+  const initial = pane.scrollTop;
+  Promise.allSettled(pending.map(img => img.decode())).then(() => {
+    if (pane.isConnected && anchor?.isConnected && pane.scrollTop === initial) restore();
+  });
+}
+if (previewUpdates) window.addEventListener("pagehide", rememberReading);
 
 function contents() {
   const groups = catalog.writing.items;
@@ -271,7 +321,7 @@ function contents() {
  </div>
  <footer class="writingFooter">
    <span aria-hidden="true">✦</span>
-   <a class="substackLink" href="${substack.href}" target="_blank" rel="noopener">Substack${newTabIcon}</a>
+   <a class="substackLink" href="${substack.href}" target="_blank" rel="noopener"${previewUpdates ? ' aria-label="Substack (opens in a new tab)"' : ""}>Substack${previewUpdates ? "" : newTabIcon}</a>
    <span aria-hidden="true">✦</span>
  </footer></div>`;
   const stars = main.querySelector(".stars");
@@ -389,6 +439,7 @@ function contents() {
       pane.scrollTop = 0;
       reader.querySelector(".statementRail")?.remove();
       addStatementBar(pane);
+      if (previewUpdates) resumeReading(pane, work);
       shelf();
       scrollTo(0, 0);
     } else {
@@ -410,6 +461,21 @@ function contents() {
     import("./rack.js?v=genres").then(({ rack }) => {
       paint = rack(canvas, indicate, choose);
       shelf();
+      if (!previewUpdates) return;
+
+      // Reuse the same accessible buttons as touch targets over the covers.
+      // Leave them in their original position until the first successful draw.
+      const stand = canvas.parentElement;
+      const categories = night.querySelector(".genres");
+      stand.classList.add("rackReady");
+      function placeControls() {
+        if (narrowScreen.matches) stand.append(categories);
+        else stand.after(categories);
+      }
+      placeControls();
+      narrowScreen.addEventListener("change", placeControls);
+    }).catch(() => {
+      if (previewUpdates) canvas.parentElement.hidden = true;
     });
     return;
   }
@@ -430,6 +496,22 @@ function contents() {
       canvas.replaceWith(fallback);
     });
 }
+function nextFilmLink(next) {
+  if (!previewUpdates) return link(next, next.title + " →");
+  const cover = next._slug === "vellum-campaign-shoot"
+    ? "../images/works/vellum-campaign-shoot-4.jpg" : next.src;
+  const small = cover.startsWith("../images/works/")
+    ? cover.replace("/works/", "/thumbs/").replace(/\.[^.]+$/, ".webp") : cover;
+  return `<a class="nextFilm" href="${url(next)}">
+    <picture>
+      <source media="(max-width: 760px)" srcset="${small}">
+      <img src="${cover}" loading="lazy" alt="">
+    </picture>
+    <span><small>Next project</small><i>${safe(next.title)}</i></span>
+    <svg viewBox="0 0 44 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 16h40M27 2l14 14-14 14"/></svg>
+  </a>`;
+}
+
 function filmPage(w) {
   const photos = frames(w);
   if (w.i === 2) photos.push(photos.shift());
@@ -458,7 +540,7 @@ function filmPage(w) {
     ${img(cover)}
     <span class="filmPlay"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path d="M19 14.5 34 24 19 33.5Z" fill="#171914"/></svg>Watch film</span>
   </button>`;
-  const end = `<nav class="end">${back}${sequence.length > 1 ? link(next, next.title + " →") : ""}</nav>`;
+  const end = `<nav class="end">${back}${sequence.length > 1 ? nextFilmLink(next) : ""}</nav>`;
   if (w._slug === "geo-certification") {
     main.innerHTML = `<article class="project">${heading}
     <figure class="courseFilm">
@@ -473,6 +555,109 @@ function filmPage(w) {
   }
   main.innerHTML = issueProject(photos, heading, poster, end, "");
 }
+const artLabels = {
+  "blind-side": ["Web art"],
+  dispatch: ["Web art"],
+  "waiting-leaving": [
+    "Web art",
+    "Interactive screenplay.",
+  ],
+  "notes-from-underground": [
+    "Web art",
+    "The United States's horrific paper trail from Abu Ghraib.",
+  ],
+  "news-tomorrow": [
+    "Three.js",
+    "A speculative news broadcast for an audience of fish.",
+  ],
+  panopticon: [
+    "Webcam piece",
+    "A surveillance feed from the viewer’s own webcam.",
+  ],
+  "fifth-amendment": [
+    "Three.js",
+    "Across the deposition table from Ghislaine Maxwell.",
+  ],
+  placement: [
+    "Computer vision",
+    "An uninterrupted cropped and sequenced stream composed entirely of product placements.",
+  ],
+  translated: [
+    "Experimental Video",
+    "FFMPEG text-to-video translations, OCR, spectrograms, and TTS.",
+  ],
+  "spectrograms-of-my-mother-at-her-wedding": [
+    "Video & sound",
+    "Three variations on a photograph from the family album.",
+  ],
+  locating: [
+    "Unreal Engine film",
+    "A study of scale in a computer-generated landscape.",
+  ],
+  "america-kept-its-word": [
+    "Archival video",
+    "Archival footage and accounts from Abu Ghraib.",
+  ],
+  "can-we-bring-them-back": [
+    "Video art",
+    "“I cried each time I saw a finch sprawled out in a field…”",
+  ],
+  passage: [
+    "Experimental video",
+    "A corridor seen from several positions at once.",
+  ],
+  "i-know-it-when-i-see-it": [
+    "Sculpture",
+    "Wearable sculpture. TV mask and remote sabre.",
+  ],
+  "tower-of-babel": [
+    "Interactive installation",
+    "The pidgin languages of New York City, district by district. Exhibited at BRIC during NYC Open Data Week.",
+  ],
+};
+
+function workIcon(w) {
+  if (w._slug === "panopticon") return "camera";
+  if (w.video || w.embed || w._slug === "placement") return "film";
+  return w.link ? "globe" : "cube";
+}
+
+function desktopDetails(windows) {
+  const status = document.createElement("span");
+  status.className = "workStatus";
+  main.querySelector(".a-task").append(status);
+  function describe(w) {
+    status.textContent = w
+      ? [w.title, artLabels[w._slug]?.[0], w.year].filter(Boolean).join(" · ")
+      : "Ready";
+  }
+  let hovered, focused;
+  describe(null);
+  for (const [w, pane] of windows) {
+    pane.dataset.icon = workIcon(w);
+    pane.addEventListener("pointerenter", () => {
+      hovered = w;
+      describe(w);
+    });
+    pane.addEventListener("pointerleave", () => {
+      hovered = null;
+      describe(focused);
+    });
+    pane.addEventListener("focusin", () => {
+      focused = w;
+      describe(w);
+    });
+    pane.addEventListener("focusout", () => {
+      focused = null;
+      describe(hovered);
+    });
+    pane.querySelector(".a-title button").addEventListener("click", () => {
+      hovered = focused = null;
+      describe(null);
+    });
+  }
+}
+
 function renderHome() {
   if (design === "film") {
     if (filmIndex) return filmDirectory();
@@ -486,6 +671,7 @@ function renderHome() {
   if (desk) {
     // Keep each window's original coordinates, drag state and minimize controls.
     const windows = new Map(desktopWorks.map((w, i) => [w, desk.children[i]]));
+    if (previewUpdates) desktopDetails(windows);
     const arrange = () => desk.append(...desktopSequence().map(w => windows.get(w)));
     if (narrowScreen.matches) arrange();
     narrowScreen.addEventListener("change", arrange);
@@ -662,6 +848,12 @@ function exhibit(w) {
     link.innerHTML = externalLabel(link.textContent);
   updateArtNavigation(w);
   main.insertAdjacentHTML("afterbegin", viewSwitch());
+  if (previewUpdates) {
+    main.querySelector(".monitor").dataset.icon = navigatePhotos ? "camera" : workIcon(w);
+    main.querySelector(".notes").dataset.icon = workIcon(w);
+    const prints = main.querySelector(".prints");
+    if (prints) prints.dataset.icon = "camera";
+  }
   if (navigatePhotos) photoNavigator(main.querySelector(".photoNavigator"), w);
   addStatementBar(main.querySelector(".studio .statement"));
   let z = 1;
@@ -746,6 +938,7 @@ function addStatementBar(text) {
   measure();
 }
 function render() {
+  rememberReading();
   statementObserver?.disconnect();
   const [section, slug] = currentRoute().slice(1).split("/");
   if (design === "writing" && section === "writing") {
@@ -828,71 +1021,11 @@ function directory() {
       ),
     },
   ];
-  const labels = {
-    "blind-side": ["Web art"],
-    dispatch: ["Web art"],
-    "waiting-leaving": [
-      "Web art",
-      "Interactive screenplay.",
-    ],
-    "notes-from-underground": [
-      "Web art",
-      "The United States's horrific paper trail from Abu Ghraib.",
-    ],
-    "news-tomorrow": [
-      "Three.js",
-      "A speculative news broadcast for an audience of fish.",
-    ],
-    panopticon: [
-      "Webcam piece",
-      "A surveillance feed from the viewer’s own webcam.",
-    ],
-    "fifth-amendment": [
-      "Three.js",
-      "Across the deposition table from Ghislaine Maxwell.",
-    ],
-    placement: [
-      "Computer vision",
-      "An uninterrupted cropped and sequenced stream composed entirely of product placements.",
-    ],
-    translated: [
-      "Experimental Video",
-      "FFMPEG text-to-video translations, OCR, spectrograms, and TTS.",
-    ],
-    "spectrograms-of-my-mother-at-her-wedding": [
-      "Video & sound",
-      "Three variations on a photograph from the family album.",
-    ],
-    locating: [
-      "Unreal Engine film",
-      "A study of scale in a computer-generated landscape.",
-    ],
-    "america-kept-its-word": [
-      "Archival video",
-      "Archival footage and accounts from Abu Ghraib.",
-    ],
-    "can-we-bring-them-back": [
-      "Video art",
-      "“I cried each time I saw a finch sprawled out in a field…”",
-    ],
-    passage: [
-      "Experimental video",
-      "A corridor seen from several positions at once.",
-    ],
-    "i-know-it-when-i-see-it": [
-      "Sculpture",
-      "Wearable sculpture. TV mask and remote sabre.",
-    ],
-    "tower-of-babel": [
-      "Interactive installation",
-      "The pidgin languages of New York City, district by district. Exhibited at BRIC during NYC Open Data Week.",
-    ],
-  };
   function showEntries(items) {
     filteredWorks = items;
     index.innerHTML = items
       .map((w) => {
-        const [kind, detail] = labels[w._slug] || [w.sub, ""];
+        const [kind, detail] = artLabels[w._slug] || [w.sub, ""];
         return `<a class="artEntry" href="${url(w)}">
        <div class="entryPhoto">${img(w.src)}</div>
        <div class="entryText">

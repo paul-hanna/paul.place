@@ -2235,3 +2235,164 @@ body.d8 {
   padding: 2px 10px 0 12px;
 }
 .backIndex:focus-visible { outline: 1px dotted black; outline-offset: -5px; }
+
+/* Film navigation */
+.filmViews .mobileReel { display: none; }
+@media (max-width: 760px) {
+  .filmViews .mobileReel {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-left: auto;
+    min-height: 42px;
+    font: inherit;
+    color: var(--ink);
+  }
+  .mobileReel svg { width: 15px; height: 15px; }
+}
+.d8 .end:has(.nextFilm) {
+  align-items: stretch;
+  flex-direction: column;
+  font: 16px/1.2 Arial, sans-serif;
+  letter-spacing: -.035em;
+  padding: 0;
+  margin-top: clamp(28px, 4vw, 70px);
+  border-top: 1px solid #1f211e5c;
+}
+.d8 .end:has(.nextFilm) > a:first-child {
+  display: flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: clamp(52px, 4.7vw, 76px);
+}
+.d8 .end:has(.nextFilm) > a:first-child:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.nextFilm {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  padding: clamp(16px, 2.6vw, 48px);
+  min-height: clamp(155px, 24vw, 480px);
+  background: #191918;
+  color: #fffef9;
+}
+.nextFilm picture, .nextFilm::before {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+}
+.nextFilm img {
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.nextFilm::before {
+  content: "";
+  z-index: -1;
+  background: linear-gradient(0deg, #000c, #0005 48%, transparent 85%);
+}
+.d8 .nextFilm small {
+  color: inherit;
+  display: block;
+  margin-bottom: .38em;
+  font-size: clamp(14px, 1.2vw, 20px);
+}
+.nextFilm i {
+  display: block;
+  font: italic clamp(26px, 4.8vw, 96px)/1 Times, serif;
+  letter-spacing: -.055em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.nextFilm svg {
+  flex: none;
+  width: clamp(26px, 3.5vw, 62px);
+  margin-bottom: .42em;
+}
+@media (max-width: 760px) {
+  .d8 .end .nextFilm { min-height: max(164px, 44vw); }
+  .nextFilm i { font-size: clamp(24px, 7vw, 40px); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nextFilm svg { transition: transform .18s ease; }
+  .nextFilm:hover svg { transform: translateX(5px); }
+}
+
+/* Windows 98 title bar file types and inset taskbar status */
+.artworkLab.v1 [data-icon] .a-title::before {
+  background-image: var(--file-icon);
+  image-rendering: pixelated;
+}
+[data-icon="globe"] { --file-icon: url("icon-globe.svg"); }
+[data-icon="film"] { --file-icon: url("icon-film.svg"); }
+[data-icon="camera"] { --file-icon: url("icon-camera.svg"); }
+[data-icon="cube"] { --file-icon: url("icon-cube.svg"); }
+.workStatus {
+  min-width: 0;
+  flex: 1 0 min(46vw, 510px);
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: 4px 9px;
+  box-shadow: inset 1px 1px #808080, inset -1px -1px white;
+  color: #111;
+}
+@media (max-width: 760px) {
+  .workStatus { display: none; }
+}
+
+/* On phones, the buttons sit directly over the illustrated covers. */
+.newsstand[hidden] { display: none; }
+@media (max-width: 760px) {
+  .night:not(.reading) .rackReady {
+    align-self: center;
+    position: relative;
+    top: auto;
+    width: min(98vw, 410px, max(280px, 48svh));
+    height: auto;
+    aspect-ratio: 53/56;
+    padding: 0;
+    flex: none;
+    margin-bottom: 20px;
+  }
+  .rackReady canvas {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+  }
+  .night .rackReady .genres {
+    position: absolute;
+    inset: 11% 14% 18%;
+    padding: 0;
+    gap: 0;
+    grid-template-rows: 1fr 1fr;
+  }
+  .night .rackReady .genres button {
+    background: transparent;
+    color: transparent;
+    border: 0;
+    padding: 0;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rackReady .genres button:focus-visible {
+    outline: 3px solid #fffc70;
+    box-shadow: 0 0 0 5px #060c54;
+    z-index: 1;
+  }
+  .rackReady::after {
+    content: "✦  Tap a cover  ✦";
+    position: absolute;
+    bottom: 0;
+    color: #ffff80;
+    font: italic bold 17px/1.2 Times, serif;
+    word-spacing: .06em;
+  }
+}
