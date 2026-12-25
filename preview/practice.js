@@ -1338,7 +1338,8 @@ function projectTransitionTarget(hash) {
 
 // The shared preview keeps hash links. Published pages retain their original slugs.
 const routes = new Map([["", "#film"], ["film", "#film"], ["multimedia", "#art"],
-  ["writing", "#writing"], ["about", "#about"], ["reel", "#reel"]]);
+  ["writing", "#writing"], ["guestbook", "#writing/guestbook"],
+  ["about", "#about"], ["reel", "#reel"]]);
 for (const [key, entries] of Object.entries(sections)) {
   for (const entry of entries) {
     if (entry._slug) routes.set(entry._slug, "#" + key + "/" + entry._slug);

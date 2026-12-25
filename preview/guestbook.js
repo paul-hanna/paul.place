@@ -127,9 +127,8 @@ function setupGuestbook(night) {
   const api = "https://pauls-place-guestbook.snug-cat-2288.chatgpt.site/api/entries";
   const stamps = ["star", "heart", "moon", "flower", "planet"];
   const footer = night.querySelector(".writingFooter");
-  const route = "#writing/guestbook";
   footer.insertAdjacentHTML("beforeend", `
-    <a href="${route}" class="bookLink">Guestbook</a>
+    <a href="${pageLink("writing", "guestbook")}" class="bookLink">Guestbook</a>
     <span aria-hidden="true">✦</span>`);
 
   const book = document.createElement("section");
@@ -171,7 +170,7 @@ function setupGuestbook(night) {
         <div class="bookReceipt" hidden tabindex="-1" role="status"></div>
       </section>
     </div>
-    <a class="bookBack" href="#writing">Back to Writing</a>`;
+    <a class="bookBack" href="${pageLink("writing")}">Back to Writing</a>`;
   footer.before(book);
   const notes = book.querySelector(".bookNotes");
   const controls = book.querySelector(".turnPages");
@@ -263,7 +262,7 @@ function setupGuestbook(night) {
   const trigger = footer.querySelector(".bookLink");
   trigger.addEventListener("click", () => { returnY = window.scrollY; });
   return () => {
-    const active = location.hash === route;
+    const active = currentRoute() === "#writing/guestbook";
     const wasOpen = !book.hidden;
     night.classList.toggle("signing", active);
     book.hidden = !active;

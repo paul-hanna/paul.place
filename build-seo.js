@@ -515,6 +515,18 @@ fs.writeFileSync(path.join(reelDir, 'index.html'), pageHtml({
 }));
 allUrls.push({ loc: DOMAIN + '/reel', priority: '0.9', changefreq: 'monthly' });
 
+// The guestbook has its own URL, separate from the pieces in the reader.
+const guestbookDir = path.join(ROOT, 'guestbook');
+fs.mkdirSync(guestbookDir, { recursive: true });
+fs.writeFileSync(path.join(guestbookDir, 'index.html'), pageHtml({
+  title: 'Guestbook — Paul Hanna',
+  description: 'Read and sign the guestbook at Paul’s Place.',
+  canonical: DOMAIN + '/guestbook',
+  ogType: 'website',
+  noscriptContent: '<h1>Guestbook</h1><p>Enable JavaScript to read or sign the guestbook.</p><a href="/writing">Back to Writing</a>',
+}));
+allUrls.push({ loc: DOMAIN + '/guestbook', priority: '0.5', changefreq: 'weekly' });
+
 // ── 7. Generate sitemap.xml ───────────────────────────────────────────────────
 
 let sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n`;
