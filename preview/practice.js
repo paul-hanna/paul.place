@@ -1,3 +1,5 @@
+// Keep these trials in the opt-in preview until publication.
+const tryUpdates = document.documentElement.hasAttribute("data-preview");
 const campaign = catalog.film.items.find((w) => w._slug === "vellum-campaign-shoot");
 const selectedFilms = [
   ...[1, 2, 0, 3, 5, 7, 6, 9].map((i) => works[i]),
@@ -46,6 +48,65 @@ function collectionFilters(groups, label, update) {
   });
   main.querySelector(".viewSwitch").append(controls);
 }
+function filmContact() {
+  const {contact, management} = catalog.about;
+  const phone = management.phone.replaceAll(" ", "");
+  return `<footer class="filmContact">
+    <a href="mailto:${contact}">${contact}</a>
+    <span>Representation <a href="tel:${phone}">${management.name} · ${management.company}</a></span>
+  </footer>`;
+}
+
+function relatedFilms(w) {
+  const siblings = w.related?.map(id => films.find(f => f._slug === id)).filter(Boolean);
+  if (!siblings?.length) return "";
+  return `<nav class="filmRelated" aria-label="Related projects">
+    <span>Related</span>${siblings.map(f => link(f, safe(f.title))).join("")}
+  </nav>`;
+}
+
+function filmRuntime(w) {
+  if (!w.durationSeconds) return "";
+  const two = n => String(n).padStart(2, "0");
+  return " · " + two(Math.floor(w.durationSeconds / 60)) + ":" + two(w.durationSeconds % 60);
+}
+
+function filmThumb(src) {
+  return src.startsWith("../images/works/")
+    ? src.replace("/works/", "/thumbs/").replace(/\.[^.]+$/, ".webp")
+    : src;
+}
+
+// Keep the original for the lightbox. Give the grid a smaller image when it fits.
+function galleryStill(src, size, lower) {
+  const small = filmThumb(src);
+  const [width, height] = size;
+  const sources = small === src ? "" :
+    ` srcset="${small} 900w, ${src} ${width}w" sizes="${lower ? 'auto, 96vw' : '(max-width: 760px) 47vw, 37vw'}"`;
+  return `<img alt="" width="${width}" height="${height}" src="${src}"${sources} decoding="async"${lower ? ' loading="lazy"' : ""}>`;
+}
+
+// Wait for intent before requesting the second frame on the Selected grid.
+function prepareFilmHovers() {
+  for (const figure of main.querySelectorAll("figure[data-still]")) {
+    const anchor = figure.closest("a");
+    function reveal() {
+      if (!figure.dataset.still) return;
+      const still = new Image();
+      still.alt = "";
+      still.onload = () => figure.append(still);
+      still.src = figure.dataset.still;
+      figure.dataset.still = "";
+    }
+    anchor.addEventListener("pointerenter", e => {
+      if (e.pointerType !== "touch") reveal();
+    });
+    anchor.addEventListener("focus", () => {
+      if (anchor.matches(":focus-visible")) reveal();
+    });
+  }
+}
+
 function filmDirectory() {
   const groups = ["Commercial", "Music videos", "Films", "Photography"].map(
     (name) => ({ name, items: [] }),
@@ -62,10 +123,7 @@ function filmDirectory() {
   }
   const ordered = groups.flatMap((g) => g.items);
   filmList = ordered;
-  const thumb = (w) =>
-    w.src.startsWith("../images/works/")
-      ? w.src.replace("/works/", "/thumbs/").replace(/\.[^.]+$/, ".webp")
-      : w.src;
+  const thumb = (w) => filmThumb(w.src);
   const credit = (w) => {
     const roles = w.roles?.join(", ");
     if (w.episodes) return `${roles}, ${w.episodes} episodes`;
@@ -80,6 +138,7 @@ function filmDirectory() {
   main.innerHTML =
     filmNav() +
     `<div class="filmLibrary"><div class="filmRows">${rows}</div><a class="previewStill" tabindex="-1" aria-hidden="true"></a></div>`;
+  if (tryUpdates) main.insertAdjacentHTML("beforeend", filmContact());
   const preview = main.querySelector(".previewStill");
   const links = [...main.querySelectorAll(".filmRows a")];
   const sections = main.querySelectorAll(".filmRows section");
@@ -95,7 +154,10 @@ function filmDirectory() {
           : w.src;
     links.forEach((a, i) => a.classList.toggle("previewing", w === ordered[i]));
     preview.href = url(w);
-    preview.innerHTML = `<div class="filmFrame">${img(src)}</div><div class="filmCaption"><strong>${safe(w.title)}</strong><p>${safe(w.sub)}</p></div>`;
+    const frame = tryUpdates
+      ? `<picture><source media="(max-width: 1600px)" srcset="${thumb(w)}">${img(src)}</picture>`
+      : img(src);
+    preview.innerHTML = `<div class="filmFrame">${frame}</div><div class="filmCaption"><strong>${safe(w.title)}</strong><p>${safe(w.sub)}</p></div>`;
   }
   links.forEach((a, i) => {
     a.onpointerenter = (e) => {
@@ -198,6 +260,7 @@ document.addEventListener("keydown", (event) => {
     event.key === "Escape" &&
     moreMenu.getAttribute("aria-expanded") === "true"
   ) {
+    if (tryUpdates) event.preventDefault();
     closeExtras();
     moreMenu.focus();
   }
@@ -245,6 +308,7 @@ function rememberReading() {
   const top = pane.getBoundingClientRect().top;
   const index = children.findIndex(el => el.getBoundingClientRect().bottom > top);
   const mark = {
+    finished: pane.scrollTop + pane.clientHeight >= pane.scrollHeight - 4,
     top: pane.scrollTop,
     index,
     offset: index < 0 ? 0 : children[index].getBoundingClientRect().top - top,
@@ -254,12 +318,16 @@ function rememberReading() {
   try { sessionStorage.setItem(key, JSON.stringify(mark)); } catch {}
 }
 
-function resumeReading(pane, piece) {
+function readingMark(piece) {
   const key = "reading:" + piece._slug;
   let mark = bookmarks.get(key);
   if (!mark) {
     try { mark = JSON.parse(sessionStorage.getItem(key)); } catch {}
   }
+  return mark;
+}
+function resumeReading(pane, piece) {
+  const mark = readingMark(piece);
   if (!mark?.top) return;
   const copy = pane.firstElementChild;
   const anchor = copy.children[mark.index];
@@ -277,6 +345,66 @@ function resumeReading(pane, piece) {
   });
 }
 window.addEventListener("pagehide", rememberReading);
+
+// An index preview is decorative. Keep the rack in place until the next print is ready.
+function journalSnapshots(night, entries, links) {
+  const rack = night.querySelector(".newsstand");
+  if (!rack) return () => {};
+  const print = document.createElement("div");
+  print.className = "journalPrint";
+  print.setAttribute("aria-hidden", "true");
+  rack.append(print);
+  let current;
+  function clear() {
+    current = null;
+    rack.classList.remove("showPrint");
+  }
+  function preview(entry, i) {
+    if (narrowScreen.matches || work || !rack.isConnected) return;
+    const image = new Image();
+    current = image;
+    image.alt = "";
+    image.onload = () => {
+      if (current !== image || work || narrowScreen.matches || !rack.isConnected) return;
+      print.replaceChildren(image);
+      print.style.setProperty("--tilt", i % 2 ? "3deg" : "-3deg");
+      rack.classList.add("showPrint");
+    };
+    image.onerror = () => { if (current === image) clear(); };
+    image.src = entry;
+  }
+  entries.forEach((item, i) => {
+    if (item.category !== "Journals") return;
+    // Some journals, including Roach Motel, have inline photographs.
+    const inline = item.body?.match(/<img\b[^>]*\bsrc="([^"]+)"/i)?.[1];
+    const src = item.image ? "../" + item.image : inline;
+    if (!src) return;
+    const small = src.startsWith("../images/works/journal-") && !src.endsWith(".webp")
+      ? filmThumb(src) : src;
+    const a = links[i];
+    a.addEventListener("pointerenter", e => {
+      if (e.pointerType !== "touch") preview(small, i);
+    });
+    a.addEventListener("pointerleave", clear);
+    a.addEventListener("focus", () => {
+      if (a.matches(":focus-visible")) preview(small, i);
+    });
+    a.addEventListener("blur", clear);
+  });
+  narrowScreen.addEventListener("change", clear);
+  return clear;
+}
+
+function markJournals(entries, links) {
+  entries.forEach((item, i) => {
+    if (item.category !== "Journals") return;
+    const mark = readingMark(item);
+    const resume = mark?.top > 0 && !mark.finished;
+    const a = links[i];
+    a.classList.toggle("inProgress", resume);
+    a.setAttribute("aria-label", item.title + (resume ? ", continue reading" : ""));
+  });
+}
 
 function contents() {
   const groups = catalog.writing.items;
@@ -341,6 +469,7 @@ function contents() {
   const readable = () => list.filter((t) => t.body);
   const tabsList = [...night.querySelectorAll("[data-category]")];
   const links = [...titles.querySelectorAll("a")];
+  const hideSnapshot = tryUpdates ? journalSnapshots(night, all, links) : null;
   const open = (t) => {
     if (t === work) scrollTo(0, 0);
     else if (t.body) navigate(url(t));
@@ -353,6 +482,7 @@ function contents() {
     tabsList.forEach((tab, i) => tab.classList.toggle("lit", genres[i] === g));
   }
   function filter(g) {
+    hideSnapshot?.();
     genre = g;
     list = all.filter((t) => t.category === g.title);
     tabsList.forEach((tab, i) =>
@@ -409,6 +539,8 @@ function contents() {
       step(e.key === "ArrowRight" ? 1 : -1);
   });
   refreshWriting = () => {
+    hideSnapshot?.();
+    if (tryUpdates && !work) markJournals(all, links);
     if (directLinks && !work) {
       const category = genres.find(g => "#" + g._slug === location.hash);
       if (category) filter(category);
@@ -525,14 +657,25 @@ function filmPage(w) {
     filmIndex || !selectedFilms.includes(w)
       ? `<a href="${pageLink("film", "index")}">← All work</a>`
       : `<a href="${pageLink("film")}">← Selected</a>`;
-  const heading = `<div class="credits"><h1>${w.title}</h1><p>${w.sub}</p></div>`;
+  const related = tryUpdates ? relatedFilms(w) : "";
+  const heading = `<div class="credits"><h1>${w.title}</h1><p>${w.sub}</p></div>` + related;
+  const watch = "Watch film" + (tryUpdates ? filmRuntime(w) : "");
+  const dimensions = {
+    fallout: [1600, 900], "rightwhereyouwantme": [1790, 1080],
+    "movies-in-the-daytime": [1600, 900], alchemical: [2560, 912],
+    "creative-liberties": [1920, 1012], "vellum-campaign-shoot": [2000, 2020],
+  }[w._slug];
+  const still = (src, lower) => tryUpdates && dimensions
+    ? galleryStill(src, dimensions, lower) : img(src);
   const poster = w.link
     ? `<a class="poster" href="${w.link}" target="_blank" rel="noopener">${img(cover, w.title)}<span class="filmPlay">Visit film website${newTabIcon}</span></a>`
     : !w.embed && !w.video
       ? `<button class="poster" data-photo="${cover}" aria-label="Enlarge photograph">${img(cover)}</button>`
-      : `<button class="poster" data-play aria-label="Watch film — ${safe(w.title)}">
-    ${img(cover)}
-    <span class="filmPlay"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path d="M19 14.5 34 24 19 33.5Z" fill="#171914"/></svg>Watch film</span>
+      : `<button class="poster" data-play aria-label="${watch} — ${safe(w.title)}">
+    ${tryUpdates && filmThumb(cover) !== cover
+      ? `<picture><source media="(max-width: ${photos.length > 1 ? 1440 : 900}px)" srcset="${filmThumb(cover)}">${img(cover)}</picture>`
+      : img(cover)}
+    <span class="filmPlay"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="currentColor"/><path d="M19 14.5 34 24 19 33.5Z" fill="#171914"/></svg>${watch}</span>
   </button>`;
   const end = `<nav class="end">${back}${sequence.length > 1 ? nextFilmLink(next) : ""}</nav>`;
   if (w._slug === "geo-certification") {
@@ -544,10 +687,10 @@ function filmPage(w) {
     return;
   }
   if (!w.embed && !w.video && !w.link) {
-    main.innerHTML = `<article class="project">${heading}<p class="campaignCredit">${safe(w.description)}</p><div class="campaign">${photos.map((src) => `<button data-photo="${src}" aria-label="Enlarge photograph">${img(src)}</button>`).join("")}</div>${end}</article>`;
+    main.innerHTML = `<article class="project">${heading}<p class="campaignCredit">${safe(w.description)}</p><div class="campaign">${photos.map((src) => `<button data-photo="${src}" aria-label="Enlarge photograph">${still(src, true)}</button>`).join("")}</div>${end}</article>`;
     return;
   }
-  main.innerHTML = issueProject(photos, heading, poster, end, "");
+  main.innerHTML = issueProject(photos, heading, poster, end, "", still);
 }
 const artLabels = {
   "blind-side": ["Web art"],
@@ -652,10 +795,52 @@ function desktopDetails(windows) {
   }
 }
 
+// Tiling only changes layout. Manual positions stay on the original windows.
+function enableTiling(desk) {
+  const task = desk.nextElementSibling;
+  const reset = task.querySelector("[data-reset]");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "tileWindows";
+  toggle.innerHTML = `<svg aria-hidden="true" viewBox="0 0 16 16" shape-rendering="crispEdges">
+    <path d="M0 0h7v7H0zM8 0h7v7H8zM0 8h7v7H0zM8 8h7v7H8z"/>
+    <path fill="white" d="M1 1h5v5H1zM9 1h5v5H9zM1 9h5v5H1zM9 9h5v5H9z"/>
+    <path fill="navy" d="M1 1h5v2H1zM9 1h5v2H9zM1 9h5v2H1zM9 9h5v2H9z"/>
+  </svg>Arrange windows`;
+  reset.after(toggle);
+
+  function setLayout(tiled) {
+    desk.classList.toggle("tiled", tiled);
+    toggle.lastChild.textContent = tiled ? "Overlap windows" : "Arrange windows";
+    scrollTo(0, 0);
+  }
+  toggle.onclick = () => setLayout(!desk.classList.contains("tiled"));
+  reset.addEventListener("click", () => {
+    if (desk.classList.contains("tiled")) setLayout(false);
+  });
+
+  // When a keyboard user minimizes or restores a window, keep its counterpart in reach.
+  desk.addEventListener("click", event => {
+    const pane = event.target.closest(".a-window[hidden]");
+    if (!pane || !desk.classList.contains("tiled")) return;
+    const restore = task.querySelector("div button:last-child");
+    if (!event.detail) restore.focus();
+    restore.addEventListener("click", e => {
+      if (!e.detail) pane.querySelector("a").focus();
+    });
+  });
+}
+
 function renderHome() {
   if (design === "film") {
     if (filmIndex) return filmDirectory();
-    main.innerHTML = filmNav() + issue(selectedFilms, "", { selectedLayout: true });
+    main.innerHTML = filmNav() + issue(selectedFilms, "", {
+      selectedLayout: true, deferStills: tryUpdates,
+    });
+    if (tryUpdates) {
+      main.insertAdjacentHTML("beforeend", filmContact());
+      prepareFilmHovers();
+    }
     return;
   }
   if (design === "writing") return contents();
@@ -666,6 +851,7 @@ function renderHome() {
     // Keep each window's original coordinates, drag state and minimize controls.
     const windows = new Map(desktopWorks.map((w, i) => [w, desk.children[i]]));
     desktopDetails(windows);
+    if (tryUpdates) enableTiling(desk);
     const arrange = () => desk.append(...desktopSequence().map(w => windows.get(w)));
     if (narrowScreen.matches) arrange();
     narrowScreen.addEventListener("change", arrange);
@@ -795,6 +981,7 @@ document.addEventListener("keydown", (event) => {
   if (event.altKey || event.metaKey || event.ctrlKey || panel.open) return;
   const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
   if (!step) return;
+  if (tryUpdates && !viewer.open && !event.target.closest(".photoNavigator")) return;
   const container = viewer.open ? viewer : main.querySelector(".photoNavigator");
   const button = container?.querySelector(`[data-step="${step}"]`);
   if (!button) return;
@@ -803,6 +990,23 @@ document.addEventListener("keydown", (event) => {
   if (event.target.closest(".photoStrip"))
     container.querySelector('[aria-pressed="true"]').focus({ preventScroll: true });
 });
+
+// Arrow keys in the photo controls still page through the photographs.
+function browseArt(event) {
+  if (design !== "art" || !work || viewer.open || panel.open || event.defaultPrevented ||
+      event.isComposing || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+      event.target.isContentEditable || event.target.closest("input, textarea, select, video, audio")) return;
+  const bar = main.querySelector(".studioBar");
+  if (!bar) return;
+  let target;
+  if (event.key === "Escape") target = bar.firstElementChild;
+  if (event.key === "ArrowLeft") target = bar.querySelector("div a:first-child");
+  if (event.key === "ArrowRight") target = bar.querySelector("div a:last-child");
+  if (!target) return;
+  event.preventDefault();
+  if (!event.repeat) target.click();
+}
+if (tryUpdates) document.addEventListener("keydown", browseArt);
 
 function updateArtNavigation(w) {
   const order = artView === "index" ? filteredWorks : desktopSequence();

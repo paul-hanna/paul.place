@@ -30,6 +30,7 @@ const catalog = {
           "vellum-campaign-shoot"
         ],
         "sub": "Director, Writer, Producer · 2026",
+        "durationSeconds": 60,
         "_slug": "vellum-find-time-for-you"
       },
       {
@@ -52,6 +53,7 @@ const catalog = {
           "vellum-campaign-shoot"
         ],
         "sub": "Director, Writer, Soundtrack · 2026",
+        "durationSeconds": 135,
         "_slug": "vellum-product-launch"
       },
       {
@@ -100,6 +102,7 @@ const catalog = {
           "images/works/fallout-gallery-12.png"
         ],
         "sub": "Low.bō · Director, Producer, Editor · 2025",
+        "durationSeconds": 250,
         "_slug": "fallout"
       },
       {
@@ -119,6 +122,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/FrSuiM0eRH8?autoplay=1",
         "image": "images/works/rightwhereyouwantme.png",
         "sub": "Issadora Ava · Director, Producer, Editor, Colorist · 2025",
+        "durationSeconds": 279,
         "_slug": "rightwhereyouwantme",
         "images": [
           "preview/editorial/rightwhereyouwantme-0002.jpg",
@@ -158,6 +162,7 @@ const catalog = {
           "images/works/movies-in-the-daytime-gallery-9.png"
         ],
         "sub": "Isa Bruder · Director, Producer, Editor · 2025",
+        "durationSeconds": 227,
         "_slug": "movies-in-the-daytime"
       },
       {
@@ -175,6 +180,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/wJqFHxVUhOg?autoplay=1",
         "image": "images/works/alchemical.png",
         "sub": "Rachel Bochner · Director, Editor · 2024",
+        "durationSeconds": 258,
         "_slug": "alchemical",
         "images": [
           "preview/editorial/alchemical-0051.jpg",
@@ -203,6 +209,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/9AQtCG8GiHY?autoplay=1",
         "image": "images/works/creative-liberties.png",
         "sub": "Rachel Bochner · Director, Producer, Editor · 2024",
+        "durationSeconds": 274,
         "_slug": "creative-liberties",
         "images": [
           "preview/editorial/creative-liberties-0001.jpg",
@@ -235,6 +242,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/d-2IfeDv95o?autoplay=1",
         "image": "images/works/absence.png",
         "sub": "Writer, Director, Editor · 2024",
+        "durationSeconds": 118,
         "_slug": "absence"
       },
       {
@@ -255,6 +263,7 @@ const catalog = {
         "embed": "https://player.vimeo.com/video/876499156?h=f2739fc14d",
         "image": "images/works/o-superman.png",
         "sub": "Writer, Director, Producer, Editor · 2023",
+        "durationSeconds": 463,
         "_slug": "o-superman"
       },
       {
@@ -274,6 +283,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/TpkrhPAQSlM?autoplay=1",
         "image": "images/works/hallway.png",
         "sub": "Writer, Director, Editor · 2023",
+        "durationSeconds": 254,
         "_slug": "hallway"
       },
       {
@@ -294,6 +304,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/sNvlb8ZQYLA?autoplay=1",
         "image": "images/works/unavailable-memory.png",
         "sub": "Writer, Director, Editor, Producer · 2022",
+        "durationSeconds": 299,
         "_slug": "the-unavailable-memory-of"
       },
       {
@@ -313,6 +324,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/kKkkDe9-Q2s?autoplay=1",
         "image": "images/works/circonstances.png",
         "sub": "Director, Cinematographer, Editor · 2022",
+        "durationSeconds": 285,
         "_slug": "circonstances"
       },
       {
@@ -332,6 +344,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/xoj-ExKy6hg?autoplay=1",
         "image": "images/works/monday.png",
         "sub": "Writer, Director, Editor, Producer · 2021",
+        "durationSeconds": 239,
         "_slug": "monday"
       },
       {
@@ -390,6 +403,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/SD-hi9vG0O8?autoplay=1",
         "image": "images/works/jersey-in-july.jpg",
         "sub": "Dom Innarella · Production Coordinator · 2025",
+        "durationSeconds": 125,
         "_slug": "jersey-in-july"
       },
       {
@@ -406,6 +420,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/2zCubXGT2gY?autoplay=1",
         "image": "images/works/proud-of-me.png",
         "sub": "Eva Westphal · Producer · 2023",
+        "durationSeconds": 194,
         "_slug": "proud-of-me"
       },
       {
@@ -422,6 +437,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/8yCKJpMeSPQ?autoplay=1",
         "image": "images/works/you-me-and-her.png",
         "sub": "Black Hibiscus · Producer · 2023",
+        "durationSeconds": 225,
         "_slug": "you-me-and-her"
       },
       {
@@ -453,6 +469,7 @@ const catalog = {
         "embed": "https://www.youtube.com/embed/cuxT9MKahEE?autoplay=1",
         "image": "preview/editorial/angel-numbers.jpg",
         "sub": "Rachel Bochner · Official visualizer · Director, Editor, Production Designer · 2024",
+        "durationSeconds": 161,
         "_slug": "angel-numbers"
       }
     ]
@@ -532,6 +549,7 @@ const catalog = {
         ],
         "embed": "https://player.vimeo.com/video/942757123?badge=0&autopause=0&player_id=0&app_id=58479",
         "image": "images/works/disposal.png",
+        "durationSeconds": 268,
         "_slug": "disposal"
       },
       {
