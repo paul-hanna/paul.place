@@ -535,14 +535,15 @@ body.d8 {
     "superman   disposal campaign";
   align-items: stretch;
 }
-.closing [href$="/creative-liberties"] { grid-area: creative; }
-.closing [href$="/vellum-find-time-for-you"] { grid-area: spot; }
-.closing [href$="/vellum-product-launch"] { grid-area: launch; }
-.closing [href$="/disposal"] { grid-area: disposal; }
-.d8 .closing [href$="/disposal"] img:first-child { object-position: 20% center; }
-.closing [href$="/o-superman"] { grid-area: superman; }
-.closing [href$="/vellum-campaign-shoot"] { grid-area: campaign; }
-.d8 .closing [href$="/vellum-campaign-shoot"] img { object-position: 26% center; }
+/* Keep the old URL selectors for pages with a cached selection script. */
+.closing :is([data-project="creative-liberties"], [href$="/creative-liberties"]) { grid-area: creative; }
+.closing :is([data-project="vellum-find-time-for-you"], [href$="/vellum-find-time-for-you"]) { grid-area: spot; }
+.closing :is([data-project="vellum-product-launch"], [href$="/vellum-product-launch"]) { grid-area: launch; }
+.closing :is([data-project="disposal"], [href$="/disposal"]) { grid-area: disposal; }
+.d8 .closing :is([data-project="disposal"], [href$="/disposal"]) img:first-child { object-position: 20% center; }
+.closing :is([data-project="o-superman"], [href$="/o-superman"]) { grid-area: superman; }
+.closing :is([data-project="vellum-campaign-shoot"], [href$="/vellum-campaign-shoot"]) { grid-area: campaign; }
+.d8 .closing :is([data-project="vellum-campaign-shoot"], [href$="/vellum-campaign-shoot"]) img { object-position: 26% center; }
 .d8 .closing figure, .d8 .closing figure img {
   height: 100%;
   object-fit: cover;
@@ -2179,15 +2180,15 @@ body.d8 {
   }
   .d8 main > section:is(.lead,.closing) a figure { height: 28vw; }
   .d8 main > section a figure img:first-child { height: 100%; object-fit: cover; }
-  .d8 main > section.lead > a figure, .d8 .closing [href$="/vellum-find-time-for-you"] figure {
+  .d8 main > section.lead > a figure, .d8 .closing :is([data-project="vellum-find-time-for-you"], [href$="/vellum-find-time-for-you"]) figure {
     height: auto;
     aspect-ratio: 16/9;
   }
-  .d8 .closing [href$="/vellum-campaign-shoot"] {
+  .d8 .closing :is([data-project="vellum-campaign-shoot"], [href$="/vellum-campaign-shoot"]) {
     display: flex;
     flex-direction: column;
   }
-  .d8 .closing [href$="/vellum-campaign-shoot"] figure { flex: 1; }
+  .d8 .closing :is([data-project="vellum-campaign-shoot"], [href$="/vellum-campaign-shoot"]) figure { flex: 1; }
   .d8 .end a, .viewSwitch .mediumFilters button, #viewer .close {
     min-height: 42px;
   }
@@ -2377,6 +2378,34 @@ body.d8 {
   .workStatus { display: none; }
 }
 
+/* Once the rack is interactive, let the covers take the lead. */
+@media (min-width: 761px) {
+  html[data-extras] .newsstand.rackReady::after {
+    content: "✦  Pick a cover  ✦";
+    margin-top: max(-3vw, -5svh);
+    color: #ffff80;
+    font: italic bold clamp(17px, 1.5vw, 22px)/1.2 Times, serif;
+    word-spacing: .06em;
+    pointer-events: none;
+  }
+  html[data-extras] .newsstand.showPrint::after { visibility: hidden; }
+  html[data-extras] .rackReady + .genres button {
+    color: #e2e8ff;
+    background: #101c704d;
+    border: 2px outset #96a9ec80;
+  }
+  html[data-extras] .rackReady + .genres button[aria-pressed="true"] {
+    color: #ffff80;
+    background: #06105180;
+    border-style: inset;
+  }
+  html[data-extras] .rackReady + .genres button:is(:hover, :focus-visible, .lit) {
+    color: #fff;
+    background: #4159bf;
+    border-color: #c0ccff;
+  }
+}
+
 /* On phones, the buttons sit directly over the illustrated covers. */
 .newsstand[hidden] { display: none; }
 @media (max-width: 760px) {
@@ -2447,6 +2476,52 @@ body.d8 {
   text-underline-offset: 3px;
 }
 .filmContact a:hover { text-decoration-color: currentColor; }
+
+/* Keep the section links in the contact line and preview them above it. */
+.filmContact:has(.filmElsewhere) {
+  position: relative;
+  align-items: center;
+  padding-top: 6px;
+}
+.filmElsewhere { display: flex; gap: 8px; }
+.filmElsewhere a {
+  display: flex;
+  align-items: center;
+  gap: .4em;
+  padding: 0 4px;
+  min-height: 44px;
+  text-decoration-color: transparent;
+}
+.filmElsewhere a:focus-visible { text-decoration-color: currentColor; }
+.sectionIcon { width: 1.5em; height: 1.5em; object-fit: contain; }
+.sectionPeek { display: none; }
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
+  .filmElsewhere .sectionPeek {
+    display: block;
+    visibility: hidden;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(52%, 285px);
+    height: auto;
+    box-shadow: 0 4px 20px #1e1e2445;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .filmElsewhere a:hover .sectionPeek,
+  .filmElsewhere:not(:has(a:hover)) a:focus-visible .sectionPeek { visibility: visible; }
+}
+@media (max-width: 760px) {
+  .filmContact:has(.filmElsewhere) {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+  }
+  .filmContact:has(.filmElsewhere) > span { grid-column: 1 / -1; }
+  .filmElsewhere { gap: 4px; }
+}
+
 .d8 .sequence img[width], .d8 .campaign img[width] { height: auto; }
 @media (max-width: 760px) {
   .filmContact { font-size: 14px; flex-direction: column; gap: 14px; }

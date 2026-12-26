@@ -51,6 +51,16 @@ function filmContact() {
   const phone = management.phone.replaceAll(" ", "");
   return `<footer class="filmContact">
     <a href="mailto:${contact}">${contact}</a>
+    ${previewFeatures ? `<nav class="filmElsewhere" aria-label="Explore more work">
+      <a href="${pageLink("art")}">
+        <img class="sectionIcon" src="monitor.svg" alt="">Art
+        <img class="sectionPeek" src="../images/share/art.jpg" alt="" loading="lazy" fetchpriority="low">
+      </a>
+      <a href="${pageLink("writing")}">
+        <img class="sectionIcon" src="magazine.svg" alt="">Writing
+        <img class="sectionPeek" src="../images/share/writing.jpg" alt="" loading="lazy" fetchpriority="low">
+      </a>
+    </nav>` : ""}
     <span>Representation <a href="tel:${phone}">${management.name} · ${management.company}</a></span>
   </footer>`;
 }
@@ -499,6 +509,10 @@ function contents() {
     tab.onclick = () => choose(genres[i]);
     tab.onpointerenter = () => paint?.(genres, genres[i], 0);
     tab.onpointerleave = shelf;
+    if (previewFeatures) {
+      tab.onfocus = tab.onpointerenter;
+      tab.onblur = shelf;
+    }
   });
   filter(genres[0]);
   function step(delta) {
@@ -592,7 +606,7 @@ function contents() {
   };
   if (!reserve) {
     const canvas = night.querySelector("canvas");
-    import("./rack.js?v=genres").then(({ rack }) => {
+    import(previewFeatures ? "./rack.js?v=covers1" : "./rack.js?v=genres").then(({ rack }) => {
       paint = rack(canvas, indicate, choose);
       shelf();
 

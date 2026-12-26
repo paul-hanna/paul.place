@@ -161,6 +161,8 @@ export function rack(canvas, preview, open) {
   const p = (...a) => point(front, ...a);
   const rail = (y, z, d) => tube(p(-1.78, y, z), p(1.78, y, z), d);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const desktop = matchMedia("(min-width: 761px)");
+  const emphasizeCovers = document.documentElement.hasAttribute("data-extras");
   let cards = [],
     active,
     hover,
@@ -168,6 +170,7 @@ export function rack(canvas, preview, open) {
     last = -100;
   function draw(t) {
     const time = reduce.matches ? 0 : t * 0.001;
+    const rise = emphasizeCovers && desktop.matches ? 0.84 : 0.32;
     stand.rotation.y = 0.12 * Math.cos(time * 1.17) + 0.055;
     stand.position.y = 0.03 * Math.sin(time * 2);
     mags.forEach((m, i) => {
@@ -175,7 +178,7 @@ export function rack(canvas, preview, open) {
       m.position.z +=
         (0.14 + lift * 0.3 - m.position.z) * (reduce.matches ? 1 : 0.55);
       m.position.y =
-        0.9 - Math.floor(i / 2) * 1.82 + (m.position.z - 0.14) * 0.32;
+        0.9 - Math.floor(i / 2) * 1.82 + (m.position.z - 0.14) * rise;
       m.rotation.z = (i % 2 ? 1 : -1) * (0.018 + (m.position.z - 0.14) * 0.12);
       m.visible = !!cards[i];
     });

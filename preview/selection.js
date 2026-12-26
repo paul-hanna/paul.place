@@ -43,8 +43,10 @@ function pageLink(section, slug) {
 }
 const url = (w) => pageLink(design, w?._slug);
 const img = (src, alt = "") => `<img src="${src}" alt="${alt}">`;
-const link = (w, body) =>
-  `<a href="${url(w)}" aria-label="${w.title}">${body}</a>`;
+const link = (w, body) => {
+  const project = design === "film" ? ` data-project="${w._slug}"` : "";
+  return `<a href="${url(w)}"${project} aria-label="${w.title}">${body}</a>`;
+};
 const label = (w) => `<span>${w.title}</span><small>${w.type}</small>`;
 const info = '<a href="mailto:paul@paul.place">Contact ↗</a>';
 const reel = "<button data-reel>Reel</button>";
