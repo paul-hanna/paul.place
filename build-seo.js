@@ -259,7 +259,16 @@ function itemListLd(sectionKey, section) {
 // Reuse the preview shell and assets, retaining crawlable URLs on the live site.
 const template = fs.readFileSync(path.join(ROOT, 'preview/index.html'), 'utf8');
 const assets = template.slice(template.indexOf('<link rel="stylesheet"'), template.indexOf('</head>'))
-  .split('\n').filter(line => !line.includes('data-preview-only')).join('\n').trim();
+  .split('\n').filter(line => !line.includes('data-preview-only')).join('\n').trim()
+  // A preview deployment must not change the live shell's cache keys.
+  .replace(/([\w-]+\.(?:css|js))\?v=[\w-]+/g, (tag, file) => {
+    const live = {
+      'practice.css': 'portfolio56362ba', 'selection.js': 'launch',
+      'reader.js': 'visitor1', 'saver.js': 'visitor1', 'saver.css': 'visitor1',
+      'guestbook.js': 'visitor4', 'guestbook.css': 'visitor3', 'practice.js': 'guestbook1',
+    };
+    return live[file] ? file + '?v=' + live[file] : tag;
+  });
 const SPA_BODY = template.split('<body>')[1].split('</body>')[0].trim()
   .replace('href="#film" class="signature"', 'href="/" class="signature"')
   .replace('href="#film"', 'href="/film"')

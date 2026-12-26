@@ -2,7 +2,9 @@
   "name": "paulplace",
   "private": true,
   "scripts": {
-    "build": "node build-seo.js && node build-thumbs.js"
+    "build": "node build-seo.js && node build-thumbs.js && node build-preview.js",
+    "build:preview": "node build-preview.js",
+    "build:release": "node build-thumbs.js && node build-preview.js --release"
   },
   "devDependencies": {
     "sharp": "^0.34.0"

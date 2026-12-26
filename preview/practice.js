@@ -261,6 +261,7 @@ window.addEventListener("hashchange", closeExtras);
 let design, work, pageKey;
 let artView = "art";
 let saverSequence = null;
+const previewFeatures = document.documentElement.hasAttribute("data-extras");
 const tealArt =
   new URLSearchParams(location.search).get("wallpaper") !== "image";
 function viewSwitch() {
@@ -281,7 +282,7 @@ const newTabIcon = `&nbsp;<svg class="newTabIcon" role="img" aria-label="Opens i
 </svg>`;
 
 // In the preview, reserve icons for Product Writing and opening artworks.
-const secondaryIcon = document.documentElement.hasAttribute("data-extras") ? "" : newTabIcon;
+const secondaryIcon = previewFeatures ? "" : newTabIcon;
 const newTabHint = secondaryIcon ? "" : ' aria-description="Opens in a new tab"';
 
 // Keep the last word with its icon even when a long link wraps.
@@ -490,7 +491,7 @@ function contents() {
   function choose(g) {
     filter(g);
     returnY = 0;
-    if (directLinks) navigate("/writing/#" + g._slug);
+    if (directLinks) navigate((previewFeatures ? pageLink("writing") : "/writing/") + "#" + g._slug);
     else if (work) navigate("#writing");
     else scrollTo(0, 0);
   }
@@ -570,7 +571,9 @@ function contents() {
       pane.scrollTop = 0;
       reader.querySelector(".statementRail")?.remove();
       addStatementBar(pane);
-      resumeReading(pane, work);
+      // Reopening a finished piece starts at the title. Resizing an open
+      // reader still preserves its place, including the last paragraph.
+      if (!previewFeatures || !readingMark(work)?.finished) resumeReading(pane, work);
       shelf();
       scrollTo(0, 0);
     } else {
@@ -883,7 +886,8 @@ function read(w) {
       };
       continue;
     }
-    const slug = a.getAttribute("href").slice(1);
+    if (a.classList.contains("printSource") || a.getAttribute("href") === pageLink("writing")) continue;
+    const slug = pageSlug(a.pathname);
     a.href = texts.some((item) => item._slug === slug)
       ? pageLink("writing", slug)
       : "https://paul.place/" + slug;
@@ -920,7 +924,8 @@ function bindControls(container, step) {
 
 function openPhoto(button) {
   const photos = [...main.querySelectorAll("button[data-photo]")].map(el => el.dataset.photo);
-  if (!narrowScreen.matches || photos.length < 2) {
+  const browse = narrowScreen.matches || (previewFeatures && design === "film");
+  if (!browse || photos.length < 2) {
     show(img(button.dataset.photo, work.title));
     return;
   }
@@ -1009,8 +1014,12 @@ function browseArt(event) {
 }
 document.addEventListener("keydown", browseArt);
 
+function artCollection() {
+  return saverSequence || (artView === "index" ? filteredWorks : desktopSequence());
+}
+
 function updateArtNavigation(w) {
-  const order = saverSequence || (artView === "index" ? filteredWorks : desktopSequence());
+  const order = artCollection();
   const sequence = order.includes(w) ? order : indexWorks;
   const n = sequence.indexOf(w);
   const prev = sequence[(n + sequence.length - 1) % sequence.length],
@@ -1035,7 +1044,7 @@ function exhibit(w) {
         `<button data-photo="../${path}" aria-label="Enlarge image ${i + 1}">${img("../" + path)}</button>`,
     )
     .join("");
-  main.innerHTML = `<article class="studio ${kind}">
+  main.innerHTML = `<article class="studio ${kind}" data-work="${w._slug}">
  <section class="a-window monitor${navigatePhotos ? " photoNavigator" : ""}">${bar(w.link ? new URL(w.link).hostname : playable ? "Player" : "Image viewer", true)}${navigatePhotos ? "" : action}</section>
  <div class="sideFiles">
  <section class="a-window notes">${bar("Project info")}<div><h1>${w.title}</h1><p>${w.sub || ""}</p>${w.description ? `<div class="statementWrap"><div class="statement" role="region" aria-label="Project description">${w.description}</div></div>` : ""}</div></section>
@@ -1143,7 +1152,9 @@ function render() {
   if (design === "writing" && section === "writing") {
     if (!work) positions.set("writing", scrollY);
     work = texts.find((t) => t._slug === slug && t.body);
-    document.title = "Paul Hanna — " + (work?.title || "Writing");
+    document.title = previewFeatures
+      ? (work?.title || "Writing") + " — Paul Hanna"
+      : "Paul Hanna — " + (work?.title || "Writing");
     refreshWriting();
     return;
   }
@@ -1157,6 +1168,15 @@ function render() {
   design = Object.hasOwn(sections, section) ? section : "film";
   work = slug ? sections[design].find((w) => w._slug === slug) : null;
   if (design !== "art" || !work) saverSequence = null;
+  else if (previewFeatures) {
+    // A deep link may point to an index-only piece. Stay in that collection
+    // when moving to a piece that also happens to be on the desktop.
+    if (!artCollection().includes(work)) {
+      saverSequence = null;
+      filteredWorks = indexWorks;
+      artView = "index";
+    }
+  }
   if (design === "art" && !work) artView = slug === "index" ? "index" : "art";
   if (design === "film" && !work) filmIndex = slug === "index";
   pageKey =
@@ -1180,15 +1200,11 @@ function render() {
     if (a.getAttribute("href") === url()) a.setAttribute("aria-current", "page");
     else a.removeAttribute("aria-current");
   }
-  document.title =
-    "Paul Hanna — " +
-    (work?.title ||
-      (pageKey === "index"
-        ? "Art index"
-        : pageKey === "filmIndex"
-          ? "Film index"
-          : "") ||
-      design[0].toUpperCase() + design.slice(1));
+  const heading = work?.title || ({ index: "Art index", filmIndex: "Film index" })[pageKey] ||
+    design[0].toUpperCase() + design.slice(1);
+  document.title = !previewFeatures ? "Paul Hanna — " + heading
+    : directLinks && location.pathname === siteRoot + "/"
+      ? "Paul Hanna — Film, Art & Writing" : heading + " — Paul Hanna";
   if (work && design !== "writing") {
     if (design === "film") filmPage(work);
     if (design === "art") exhibit(work);
@@ -1304,6 +1320,9 @@ function show(content) {
   viewer.querySelector("div").innerHTML = content;
   viewer.showModal();
 }
+function playReel() {
+  show('<video autoplay playsinline controls src="../reel.mp4"></video>');
+}
 viewer.onclose = () => viewer.querySelector("div").replaceChildren();
 document.addEventListener("click", (event) => {
   const el = event.target.closest("button,a,dialog");
@@ -1312,10 +1331,14 @@ document.addEventListener("click", (event) => {
     el.closest("dialog").close();
   const data = el.dataset;
 
-  if ("about" in data) about();
+  if ("about" in data || "reel" in data) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || event.button) return;
+    event.preventDefault();
+    if (directLinks && previewFeatures) linkedPages.open("about" in data ? "about" : "reel");
+    else if ("about" in data) about();
+    else playReel();
+  }
   if (data.photo) openPhoto(el);
-  if ("reel" in data)
-    show('<video autoplay playsinline controls src="../reel.mp4"></video>');
   if ("play" in data) {
     const w = films.find((item) => item._slug === data.play) || work;
     if (w.video)
@@ -1348,7 +1371,8 @@ function projectTransitionTarget(hash) {
   if (rect.bottom > 0 && rect.top < innerHeight) return target;
 }
 
-// The shared preview keeps hash links. Published pages retain their original slugs.
+// Translate both older hash bookmarks and the static project URLs.
+const siteRoot = document.documentElement.dataset.siteRoot || "";
 const routes = new Map([["", "#film"], ["film", "#film"], ["multimedia", "#art"],
   ["writing", "#writing"], ["guestbook", "#writing/guestbook"],
   ["about", "#about"], ["reel", "#reel"]]);
@@ -1358,6 +1382,7 @@ for (const [key, entries] of Object.entries(sections)) {
   }
 }
 function pageSlug(pathname) {
+  if (siteRoot && pathname.startsWith(siteRoot + "/")) pathname = pathname.slice(siteRoot.length);
   return pathname.replace(/^\//, "").replace(/(?:\/|^)index\.html$/, "").replace(/\/$/, "");
 }
 function currentRoute() {
@@ -1379,6 +1404,7 @@ function navigate(href) {
 history.scrollRestoration = "manual";
 function changePage() {
   closeExtras();
+  if (directLinks && previewFeatures && linkedPages.onChange()) return;
   viewer.close();
   if (location.hash === "#about") {
     history.replaceState(history.state, "", url(work));
@@ -1417,6 +1443,9 @@ function changePage() {
 }
 
 if (directLinks) {
+  for (const link of document.querySelectorAll('#mast a[href^="#"]')) {
+    link.href = link.classList.contains("signature") ? siteRoot + "/" : pageLink(link.hash.slice(1));
+  }
   // Let modified clicks, downloads, and links to standalone pages stay native.
   document.addEventListener("click", event => {
     const anchor = event.target.closest("a");
@@ -1431,15 +1460,21 @@ if (directLinks) {
 } else {
   window.addEventListener("hashchange", changePage);
 }
+// Keep the page-specific title in the HTML on a direct visit.
+const initialTitle = document.title;
 render();
+if (directLinks && previewFeatures && !location.hash) document.title = initialTitle;
 
 const initialRoute = currentRoute();
 if (initialRoute === "#about" || initialRoute === "#reel") {
-  const dialog = initialRoute === "#about" ? panel : viewer;
-  if (!directLinks) history.replaceState(null, "", "#film");
-  else dialog.addEventListener("close", () => {
-    if (currentRoute() === initialRoute) history.replaceState(null, "", "/");
-  }, { once: true });
-  if (initialRoute === "#about") about();
-  else document.querySelector("#mast [data-reel]").click();
+  if (directLinks && previewFeatures) linkedPages.showOverlay(initialRoute, true);
+  else {
+    const dialog = initialRoute === "#about" ? panel : viewer;
+    if (!directLinks) history.replaceState(null, "", "#film");
+    else dialog.addEventListener("close", () => {
+      if (currentRoute() === initialRoute) history.replaceState(null, "", "/");
+    }, { once: true });
+    if (initialRoute === "#about") about();
+    else playReel();
+  }
 }

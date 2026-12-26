@@ -56,7 +56,7 @@ function preparePrint(copy, piece) {
   byline.textContent = "Paul Hanna · ";
   const source = document.createElement("a");
   source.className = "printSource";
-  source.href = source.textContent = "https://paul.place/" + piece._slug;
+  source.href = source.textContent = "https://paul.place/" + piece._slug + (document.documentElement.hasAttribute("data-extras") ? "/" : "");
   dateline.prepend(byline);
   dateline.append(source);
 }

@@ -2032,6 +2032,35 @@ body.d8 {
   }
 }
 
+/* Keep the red-card column on Blind Side clear of the floating info window. */
+@media (min-width: 761px) {
+  html[data-extras] .studio[data-work="blind-side"] .sideFiles {
+    align-self: center;
+    margin-bottom: calc(6vh + 5vw);
+  }
+  html[data-extras] .d8 #viewer .largePhoto { height: min(80dvh, 98dvh - 112px); }
+  html[data-extras] .d8 #viewer .photoControls {
+    color: white;
+    background: transparent;
+    font: 14px Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+  }
+  html[data-extras] .d8 #viewer .photoControls button {
+    color: white;
+    font: inherit;
+    background: #fff2;
+    min-width: 44px;
+    min-height: 40px;
+    box-shadow: none;
+  }
+  html[data-extras] .d8 #viewer .photoControls button:is(:hover,:focus-visible) {
+    background: #ffffff40;
+  }
+}
+@media (min-width: 761px) and (max-width: 1000px) {
+  html[data-extras] .studio[data-work="blind-side"] .sideFiles { margin-left: 14px; }
+}
+
 /* Photo viewer */
 .studioPage .studio:has(.photoNavigator) {
   grid-template-columns: minmax(270px, 1fr) minmax(0, 1.55fr);

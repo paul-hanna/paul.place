@@ -8,6 +8,22 @@ homepage, project pages, sitemap, feed and thumbnails. Commit the generated page
 alongside the source changes. Use preview/practice.js for featured selections.
 
 
+SHARING AND SEARCH
+------------------
+Use npm run build:preview to regenerate individual /preview/ links. These pages
+stay out of search results. The /preview/ homepage still accepts hash bookmarks.
+Use the full path (for example, /preview/multimedia/) to share a section image.
+
+The text for link previews and search lives in portfolio-metadata.js. For a
+new video, add the host's video ID, upload date and duration in seconds there.
+Use the actual publication date from YouTube or Vimeo. The year in the catalog
+is the work's year and may differ from the upload date.
+
+On promotion, set the default build script to npm run build:release. That
+build refreshes both sets of pages, the sitemap and the journal feed. Until
+promotion, npm run build keeps the current public pages and refreshes previews.
+
+
 ADDING A NEW WORK
 -----------------
 Find the section you want (film, multimedia, writing, about)

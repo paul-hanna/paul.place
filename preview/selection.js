@@ -29,12 +29,17 @@ const works = items.map(([slug, type, cover], i) => {
   return { ...w, i, type, src };
 });
 const main = document.querySelector("main");
-const directLinks = document.documentElement.hasAttribute("data-live");
+// Keep existing hash bookmarks and local design options working. New preview
+// visits use the same shareable page addresses as a release.
+const directLinks = document.documentElement.hasAttribute("data-live") ||
+  (document.documentElement.hasAttribute("data-site-root") && !location.hash && !location.search);
 function pageLink(section, slug) {
+  const siteRoot = document.documentElement.dataset.siteRoot || "";
+  const slash = document.documentElement.hasAttribute("data-extras") ? "/" : "";
   if (!directLinks) return "#" + section + (slug ? "/" + slug : "");
-  if (slug && slug !== "index") return "/" + slug;
+  if (slug && slug !== "index") return siteRoot + "/" + slug + slash;
   const path = section === "art" ? "multimedia" : section;
-  return "/" + path + (slug ? "/#index" : "");
+  return siteRoot + "/" + path + (slug ? "/#index" : slash);
 }
 const url = (w) => pageLink(design, w?._slug);
 const img = (src, alt = "") => `<img src="${src}" alt="${alt}">`;
