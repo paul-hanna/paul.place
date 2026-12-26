@@ -276,7 +276,7 @@ function content(page, route) {
   } else if (collections[slug]) body += groupList(collections[slug]);
   else {
     const selected = ['fallout', 'rightwhereyouwantme', 'alchemical', 'vellum-find-time-for-you',
-      'creative-liberties', 'vellum-product-launch', 'disposal', 'absence', 'vellum-campaign-shoot'];
+      'creative-liberties', 'vellum-product-launch', 'disposal', 'o-superman', 'vellum-campaign-shoot'];
     body += `<h2>Selected films and photography</h2>${groupList(selected.map(id => film.find(x => x._slug === id)))}`;
   }
   return body;

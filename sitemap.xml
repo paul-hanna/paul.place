@@ -1,368 +1,533 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+ xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"
+ xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://paul.place/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://paul.place/vellum-find-time-for-you</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/film/</loc>
+  </url>
+  <url>
+    <loc>https://paul.place/multimedia/</loc>
+  </url>
+  <url>
+    <loc>https://paul.place/writing/</loc>
+  </url>
+  <url>
+    <loc>https://paul.place/guestbook/</loc>
+  </url>
+  <url>
+    <loc>https://paul.place/about/</loc>
+    <image:image><image:loc>https://paul.place/preview/paul-polaroid.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/reel/</loc>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/vellum-share.jpg</video:thumbnail_loc>
+      <video:title>Director Reel — Paul Hanna</video:title>
+      <video:description>Watch my two-minute director reel, with selections from my narrative films, commercials and music videos.</video:description>
+      <video:content_loc>https://paul.place/reel.mp4</video:content_loc>
+      <video:duration>120</video:duration>
+      <video:publication_date>2025-11-09</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/vellum-find-time-for-you/</loc>
+    <image:image><image:loc>https://paul.place/images/works/vellum-find-time-for-you.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/vellum-share.jpg</video:thumbnail_loc>
+      <video:title>Vellum - Find time for you — Paul Hanna</video:title>
+      <video:description>I wrote, directed and produced this one-minute commercial for Vellum. Watch Find time for you.</video:description>
+      <video:player_loc>https://player.vimeo.com/video/1176290293</video:player_loc>
+      <video:duration>60</video:duration>
+      <video:publication_date>2026-03-23</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/vellum-product-launch/</loc>
+    <image:image><image:loc>https://paul.place/images/works/vellum-product-launch.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/vellum-product-launch.png</video:thumbnail_loc>
+      <video:title>Vellum Product Launch — Paul Hanna</video:title>
+      <video:description>I wrote, directed and scored Vellum’s product launch film. Watch the 2026 commercial.</video:description>
+      <video:player_loc>https://player.vimeo.com/video/1154409548</video:player_loc>
+      <video:duration>135</video:duration>
+      <video:publication_date>2026-01-14</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/geo-certification/</loc>
+    <image:image><image:loc>https://paul.place/preview/editorial/geo-conversation.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/fallout/</loc>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-8.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-1.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-2.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-3.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-4.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-5.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-6.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-7.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-9.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-10.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-11.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/fallout-gallery-12.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/fallout-gallery-8.png</video:thumbnail_loc>
+      <video:title>FALLOUT — Low.bō — Paul Hanna</video:title>
+      <video:description>I directed, produced and edited the black-and-white music video for Low.bō’s “FALLOUT.” Watch the video and browse stills.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/qzZZQFI49PU</video:player_loc>
+      <video:duration>249</video:duration>
+      <video:publication_date>2025-07-03T10:00:06-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/rightwhereyouwantme/</loc>
+    <image:image><image:loc>https://paul.place/images/works/rightwhereyouwantme.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0002.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0035.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0054.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0087.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0119.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0124.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0134.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/rightwhereyouwantme-0140.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/rightwhereyouwantme.png</video:thumbnail_loc>
+      <video:title>rightwhereyouwantme — Issadora Ava — Paul Hanna</video:title>
+      <video:description>A model poses for a painting class in “rightwhereyouwantme,” a music video I directed, produced, edited and color graded for Issadora Ava.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/FrSuiM0eRH8</video:player_loc>
+      <video:duration>278</video:duration>
+      <video:publication_date>2025-07-25T00:00:16-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/movies-in-the-daytime/</loc>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-1.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-2.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-3.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-4.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-5.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-6.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-7.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-8.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/movies-in-the-daytime-gallery-9.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/movies-in-the-daytime.png</video:thumbnail_loc>
+      <video:title>Movies in the Daytime — Isa Bruder — Paul Hanna</video:title>
+      <video:description>Watch “Movies in the Daytime,” the music video I directed, produced and edited for Isa Bruder.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/Z2kKyP2e-Hk</video:player_loc>
+      <video:duration>227</video:duration>
+      <video:publication_date>2025-02-06T21:48:44-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/alchemical/</loc>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0128.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0061.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0069.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0118.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0051.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0082.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0107.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/alchemical-0130.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/preview/editorial/alchemical-0128.jpg</video:thumbnail_loc>
+      <video:title>Alchemical — Rachel Bochner — Paul Hanna</video:title>
+      <video:description>I directed and edited the music video for Rachel Bochner’s “Alchemical.” Watch the video and see stills from the shoot.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/wJqFHxVUhOg</video:player_loc>
+      <video:duration>257</video:duration>
+      <video:publication_date>2024-06-23T10:00:06-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/creative-liberties/</loc>
+    <image:image><image:loc>https://paul.place/images/works/creative-liberties.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0001.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0009.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0012.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0015.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0018.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0038.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0047.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0057.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0066.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0090.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0093.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/preview/editorial/creative-liberties-0126.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/creative-liberties.png</video:thumbnail_loc>
+      <video:title>Creative Liberties — Rachel Bochner — Paul Hanna</video:title>
+      <video:description>Watch “Creative Liberties,” a music video I directed, produced and edited for Rachel Bochner.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/9AQtCG8GiHY</video:player_loc>
+      <video:duration>274</video:duration>
+      <video:publication_date>2024-11-03T09:00:06-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/absence/</loc>
+    <image:image><image:loc>https://paul.place/images/works/absence.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/absence.png</video:thumbnail_loc>
+      <video:title>Absence — Paul Hanna</video:title>
+      <video:description>Absence is a two-minute narrative short film I wrote, directed and edited in 2024.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/d-2IfeDv95o</video:player_loc>
+      <video:duration>118</video:duration>
+      <video:publication_date>2024-04-08T16:01:01-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/o-superman/</loc>
+    <image:image><image:loc>https://paul.place/images/works/o-superman.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/o-superman.png</video:thumbnail_loc>
+      <video:title>O Superman — Paul Hanna</video:title>
+      <video:description>Watch O Superman, a narrative short film I wrote, directed, produced and edited in 2023.</video:description>
+      <video:player_loc>https://player.vimeo.com/video/876499156?h=f2739fc14d</video:player_loc>
+      <video:duration>463</video:duration>
+      <video:publication_date>2023-10-20</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/hallway/</loc>
+    <image:image><image:loc>https://paul.place/images/works/hallway.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/hallway.png</video:thumbnail_loc>
+      <video:title>Hallway — Paul Hanna</video:title>
+      <video:description>Hallway is an experimental short film I wrote, directed and edited in 2023.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/TpkrhPAQSlM</video:player_loc>
+      <video:duration>254</video:duration>
+      <video:publication_date>2023-06-08T20:30:36-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/the-unavailable-memory-of/</loc>
+    <image:image><image:loc>https://paul.place/images/works/unavailable-memory.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/unavailable-memory.png</video:thumbnail_loc>
+      <video:title>The Unavailable Memory of — Paul Hanna</video:title>
+      <video:description>I wrote, directed, edited and produced this short film, which screened at the Camera Obscura Film Festival.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/sNvlb8ZQYLA</video:player_loc>
+      <video:duration>298</video:duration>
+      <video:publication_date>2022-11-23T19:41:33-08:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/circonstances/</loc>
+    <image:image><image:loc>https://paul.place/images/works/circonstances.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/circonstances.png</video:thumbnail_loc>
+      <video:title>Circonstances — Paul Hanna</video:title>
+      <video:description>Watch Circonstances, a short film I directed, shot and edited in 2022.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/kKkkDe9-Q2s</video:player_loc>
+      <video:duration>285</video:duration>
+      <video:publication_date>2022-05-15T15:10:50-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/monday/</loc>
+    <image:image><image:loc>https://paul.place/images/works/monday.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/monday.png</video:thumbnail_loc>
+      <video:title>Monday — Paul Hanna</video:title>
+      <video:description>Monday is a narrative short film I wrote, directed, edited and produced in 2021.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/xoj-ExKy6hg</video:player_loc>
+      <video:duration>239</video:duration>
+      <video:publication_date>2021-10-17T18:15:48-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/vellum-campaign-shoot/</loc>
+    <image:image><image:loc>https://paul.place/images/works/vellum-campaign-shoot-1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/vellum-campaign-shoot-2.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/vellum-campaign-shoot-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/vellum-campaign-shoot-4.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/our-hero-balthazar/</loc>
+    <image:image><image:loc>https://paul.place/images/works/our-hero-balthazar.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/jersey-in-july/</loc>
+    <image:image><image:loc>https://paul.place/images/works/jersey-in-july.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/jersey-in-july.jpg</video:thumbnail_loc>
+      <video:title>Jersey in July — Dom Innarella — Paul Hanna</video:title>
+      <video:description>I coordinated production on the music video for Dom Innarella’s “Jersey in July.”</video:description>
+      <video:player_loc>https://www.youtube.com/embed/SD-hi9vG0O8</video:player_loc>
+      <video:duration>125</video:duration>
+      <video:publication_date>2025-06-26T21:00:40-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/proud-of-me/</loc>
+    <image:image><image:loc>https://paul.place/images/works/proud-of-me.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/proud-of-me.png</video:thumbnail_loc>
+      <video:title>Proud of Me — Eva Westphal — Paul Hanna</video:title>
+      <video:description>Watch “Proud of Me,” the music video I produced for Eva Westphal in 2023.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/2zCubXGT2gY</video:player_loc>
+      <video:duration>193</video:duration>
+      <video:publication_date>2023-05-26T15:00:08-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/you-me-and-her/</loc>
+    <image:image><image:loc>https://paul.place/images/works/you-me-and-her.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/you-me-and-her.png</video:thumbnail_loc>
+      <video:title>You, Me, and Her — Black Hibiscus — Paul Hanna</video:title>
+      <video:description>I produced the music video for “You, Me, and Her” by Black Hibiscus in 2023.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/8yCKJpMeSPQ</video:player_loc>
+      <video:duration>225</video:duration>
+      <video:publication_date>2023-11-02T21:00:10-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/free-money/</loc>
+    <image:image><image:loc>https://paul.place/images/works/free-money.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/angel-numbers/</loc>
+    <image:image><image:loc>https://paul.place/preview/editorial/angel-numbers.jpg</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/preview/editorial/angel-numbers.jpg</video:thumbnail_loc>
+      <video:title>Angel Numbers — Rachel Bochner — Paul Hanna</video:title>
+      <video:description>I handled direction, editing and production design for Rachel Bochner’s official “Angel Numbers” visualizer.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/cuxT9MKahEE</video:player_loc>
+      <video:duration>160</video:duration>
+      <video:publication_date>2024-05-16T21:00:06-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/disposal/</loc>
+    <image:image><image:loc>https://paul.place/images/works/disposal.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/disposal.png</video:thumbnail_loc>
+      <video:title>Disposal — Paul Hanna</video:title>
+      <video:description>Maya Castronovo and I filmed Disposal at Shirley Chisholm State Park in Brooklyn, on the site of the former Fountain Avenue Landfill.</video:description>
+      <video:player_loc>https://player.vimeo.com/video/942757123</video:player_loc>
+      <video:duration>268</video:duration>
+      <video:publication_date>2024-05-04</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/placement/</loc>
+    <image:image><image:loc>https://paul.place/images/works/placement.gif</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/dispatch/</loc>
+    <image:image><image:loc>https://paul.place/images/works/dispatch.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/waiting-leaving/</loc>
+    <image:image><image:loc>https://paul.place/images/works/waiting-leaving.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/notes-from-underground/</loc>
+    <image:image><image:loc>https://paul.place/images/works/notes-from-underground.jpg</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/translated/</loc>
+    <image:image><image:loc>https://paul.place/images/works/translated.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/translated.png</video:thumbnail_loc>
+      <video:title>Translated (2025) — Paul Hanna</video:title>
+      <video:description>An experimental video made with FFmpeg text-to-video translations, optical character recognition, spectrograms and text-to-speech.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/dgcPde-KUTI</video:player_loc>
+      <video:duration>211</video:duration>
+      <video:publication_date>2025-10-14T07:44:32-07:00</video:publication_date>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/news-tomorrow/</loc>
+    <image:image><image:loc>https://paul.place/images/works/news-tomorrow.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/blind-side/</loc>
+    <image:image><image:loc>https://paul.place/images/works/blind-side.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/panopticon/</loc>
+    <image:image><image:loc>https://paul.place/images/works/panopticon.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/fifth-amendment/</loc>
+    <image:image><image:loc>https://paul.place/images/works/ghislaine.png</image:loc></image:image>
+  </url>
+  <url>
+    <loc>https://paul.place/spectrograms-of-my-mother-at-her-wedding/</loc>
+    <image:image><image:loc>https://paul.place/images/works/spectrograms.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/spectrograms-of-my-mother-gallery-1.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/spectrograms-of-my-mother-gallery-2.png</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/spectrograms-of-my-mother-gallery-3.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/spectrograms.png</video:thumbnail_loc>
+      <video:title>Spectrograms of my mother at her wedding (2025) — Paul Hanna</video:title>
+      <video:description>Three variations on a photograph from the family album, translated from image to sound and back.</video:description>
+      <video:content_loc>https://paul.place/spectrograms.mp4</video:content_loc>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://paul.place/locating/</loc>
+    <image:image><image:loc>https://paul.place/images/works/locating.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/thumbs/locating.webp</video:thumbnail_loc>
+      <video:title>Locating (2026) — Paul Hanna</video:title>
+      <video:description>A study of scale in a computer-generated landscape. Watch Locating, a film made in Unreal Engine.</video:description>
+      <video:player_loc>https://player.vimeo.com/video/1176747824</video:player_loc>
+      <video:duration>65</video:duration>
+      <video:publication_date>2026-03-24</video:publication_date>
+    </video:video>
   </url>
   <url>
-    <loc>https://paul.place/vellum-product-launch</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/i-know-it-when-i-see-it/</loc>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-3.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-4.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-5.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-6.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-7.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-8.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-9.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-10.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/works/i-know-it-when-i-see-it-gallery-2.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/geo-certification</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/tower-of-babel/</loc>
+    <image:image><image:loc>https://paul.place/images/works/tower-of-babel.jpeg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/fallout</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/america-kept-its-word/</loc>
+    <image:image><image:loc>https://paul.place/images/works/america-kept-its-word.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/america-kept-its-word.png</video:thumbnail_loc>
+      <video:title>America Kept its Word (2024) — Paul Hanna</video:title>
+      <video:description>Archival footage and accounts from Abu Ghraib. Watch America Kept its Word, a 2024 video work.</video:description>
+      <video:player_loc>https://www.youtube.com/embed/bMIkaV6jo7Q</video:player_loc>
+      <video:duration>266</video:duration>
+      <video:publication_date>2024-05-27T21:18:02-07:00</video:publication_date>
+    </video:video>
   </url>
   <url>
-    <loc>https://paul.place/rightwhereyouwantme</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/can-we-bring-them-back/</loc>
+    <image:image><image:loc>https://paul.place/images/works/can-we-bring-them-back.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/can-we-bring-them-back.png</video:thumbnail_loc>
+      <video:title>Can We Bring Them Back (2023) — Paul Hanna</video:title>
+      <video:description>“I cried each time I saw a finch sprawled out in a field and prayed to God that the bird would stand back up and fly away.”</video:description>
+      <video:player_loc>https://www.youtube.com/embed/UYHwQlAasFk</video:player_loc>
+      <video:duration>64</video:duration>
+      <video:publication_date>2023-10-18T12:37:04-07:00</video:publication_date>
+    </video:video>
   </url>
   <url>
-    <loc>https://paul.place/movies-in-the-daytime</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/passage/</loc>
+    <image:image><image:loc>https://paul.place/images/works/passage.png</image:loc></image:image>
+    <video:video>
+      <video:thumbnail_loc>https://paul.place/images/works/passage.png</video:thumbnail_loc>
+      <video:title>Passage (2023) — Paul Hanna</video:title>
+      <video:description>A corridor seen from several positions at once. Watch Passage, an experimental video from 2023.</video:description>
+      <video:player_loc>https://player.vimeo.com/video/856221377?h=6f48b3fef0</video:player_loc>
+      <video:duration>165</video:duration>
+      <video:publication_date>2023-08-20</video:publication_date>
+    </video:video>
   </url>
   <url>
-    <loc>https://paul.place/alchemical</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/jannah/</loc>
   </url>
   <url>
-    <loc>https://paul.place/creative-liberties</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/ivory/</loc>
   </url>
   <url>
-    <loc>https://paul.place/absence</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/unlocked/</loc>
   </url>
   <url>
-    <loc>https://paul.place/o-superman</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/ashburn/</loc>
   </url>
   <url>
-    <loc>https://paul.place/hallway</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/probably-just-as-much-maybe-more/</loc>
   </url>
   <url>
-    <loc>https://paul.place/the-unavailable-memory-of</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/next-time/</loc>
   </url>
   <url>
-    <loc>https://paul.place/circonstances</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/cafeteria/</loc>
   </url>
   <url>
-    <loc>https://paul.place/monday</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/fifteen-matches/</loc>
   </url>
   <url>
-    <loc>https://paul.place/vellum-campaign-shoot</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/lux-aeterna/</loc>
   </url>
   <url>
-    <loc>https://paul.place/our-hero-balthazar</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/sharuunaqia/</loc>
   </url>
   <url>
-    <loc>https://paul.place/jersey-in-july</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/sweet-dumpling/</loc>
   </url>
   <url>
-    <loc>https://paul.place/proud-of-me</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/presently/</loc>
   </url>
   <url>
-    <loc>https://paul.place/you-me-and-her</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/orthographic/</loc>
   </url>
   <url>
-    <loc>https://paul.place/free-money</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/allegory-of-a-train-gone-by/</loc>
   </url>
   <url>
-    <loc>https://paul.place/angel-numbers</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/elegy-for-jane/</loc>
   </url>
   <url>
-    <loc>https://paul.place/placement</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/roach-motel/</loc>
+    <image:image><image:loc>https://paul.place/images/journals/roach-motel-1.jpg</image:loc></image:image>
+    <image:image><image:loc>https://paul.place/images/journals/roach-motel-2.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/dispatch</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/everything-that-was-on-the-street/</loc>
+    <image:image><image:loc>https://paul.place/images/journals/everything-that-was-on-the-street.png</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/waiting-leaving</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/before-sunset-intimacy-and-proximity/</loc>
+    <image:image><image:loc>https://paul.place/images/works/journal-before-sunset-intimacy-proximity.webp</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/notes-from-underground</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/debussys-1st-arabesque-lily-chou-chou-and-hyperfixation/</loc>
+    <image:image><image:loc>https://paul.place/images/works/journal-debussy-lily-chou-chou.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/disposal</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/a-dream-i-had/</loc>
   </url>
   <url>
-    <loc>https://paul.place/translated</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/past-lives-before-sunrise-and-life-decisions/</loc>
+    <image:image><image:loc>https://paul.place/images/works/journal-past-lives-before-sunrise.jpeg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/news-tomorrow</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/voyeurism-and-gladiator-2/</loc>
+    <image:image><image:loc>https://paul.place/images/works/journal-on-voyeurism-and-gladiator-2.png</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/blind-side</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/gretchen-benders-dumping-core/</loc>
+    <image:image><image:loc>https://paul.place/images/works/journal-gretchen-bender-dumping-core.png</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/panopticon</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/dinner-and-a-movie/</loc>
+    <image:image><image:loc>https://paul.place/images/works/journal-dinner-and-a-movie.jpg</image:loc></image:image>
   </url>
   <url>
-    <loc>https://paul.place/fifth-amendment</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/covid-singularity/</loc>
   </url>
   <url>
-    <loc>https://paul.place/spectrograms-of-my-mother-at-her-wedding</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/hungover-sartre/</loc>
   </url>
   <url>
-    <loc>https://paul.place/locating</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
+    <loc>https://paul.place/a-quick-thought-concerning-a-yoga-class/</loc>
   </url>
   <url>
-    <loc>https://paul.place/i-know-it-when-i-see-it</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/tower-of-babel</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/america-kept-its-word</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/can-we-bring-them-back</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/passage</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/jannah</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/ivory</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/unlocked</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/ashburn</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/probably-just-as-much-maybe-more</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/next-time</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/cafeteria</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/fifteen-matches</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/lux-aeterna</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/sharuunaqia</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/sweet-dumpling</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/presently</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/orthographic</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/allegory-of-a-train-gone-by</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/elegy-for-jane</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/roach-motel</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/everything-that-was-on-the-street</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/before-sunset-intimacy-and-proximity</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/debussys-1st-arabesque-lily-chou-chou-and-hyperfixation</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/a-dream-i-had</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/past-lives-before-sunrise-and-life-decisions</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/voyeurism-and-gladiator-2</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/gretchen-benders-dumping-core</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/dinner-and-a-movie</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/covid-singularity</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/hungover-sartre</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/a-quick-thought-concerning-a-yoga-class</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/so-many-roads</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/film</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/multimedia</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/writing</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/about</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/reel</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.9</priority>
-  </url>
-  <url>
-    <loc>https://paul.place/guestbook</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.5</priority>
+    <loc>https://paul.place/so-many-roads/</loc>
   </url>
 </urlset>

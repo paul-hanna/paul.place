@@ -2,7 +2,7 @@
   "name": "paulplace",
   "private": true,
   "scripts": {
-    "build": "node build-seo.js && node build-thumbs.js && node build-preview.js",
+    "build": "npm run build:release",
     "build:preview": "node build-preview.js",
     "build:release": "node build-thumbs.js && node build-preview.js --release"
   },
