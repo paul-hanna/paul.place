@@ -2380,15 +2380,6 @@ body.d8 {
 
 /* Once the rack is interactive, let the covers take the lead. */
 @media (min-width: 761px) {
-  html[data-extras] .newsstand.rackReady::after {
-    content: "✦  Pick a cover  ✦";
-    margin-top: max(-3vw, -5svh);
-    color: #ffff80;
-    font: italic bold clamp(17px, 1.5vw, 22px)/1.2 Times, serif;
-    word-spacing: .06em;
-    pointer-events: none;
-  }
-  html[data-extras] .newsstand.showPrint::after { visibility: hidden; }
   html[data-extras] .rackReady + .genres button {
     color: #e2e8ff;
     background: #101c704d;
@@ -2418,7 +2409,6 @@ body.d8 {
     aspect-ratio: 53/56;
     padding: 0;
     flex: none;
-    margin-bottom: 20px;
   }
   .rackReady canvas {
     width: 100%;
@@ -2445,7 +2435,8 @@ body.d8 {
     box-shadow: 0 0 0 5px #060c54;
     z-index: 1;
   }
-  .rackReady::after {
+  html:not([data-extras]) .night:not(.reading) .rackReady { margin-bottom: 20px; }
+  html:not([data-extras]) .rackReady::after {
     content: "✦  Tap a cover  ✦";
     position: absolute;
     bottom: 0;
@@ -2476,51 +2467,6 @@ body.d8 {
   text-underline-offset: 3px;
 }
 .filmContact a:hover { text-decoration-color: currentColor; }
-
-/* Keep the section links in the contact line and preview them above it. */
-.filmContact:has(.filmElsewhere) {
-  position: relative;
-  align-items: center;
-  padding-top: 6px;
-}
-.filmElsewhere { display: flex; gap: 8px; }
-.filmElsewhere a {
-  display: flex;
-  align-items: center;
-  gap: .4em;
-  padding: 0 4px;
-  min-height: 44px;
-  text-decoration-color: transparent;
-}
-.filmElsewhere a:focus-visible { text-decoration-color: currentColor; }
-.sectionIcon { width: 1.5em; height: 1.5em; object-fit: contain; }
-.sectionPeek { display: none; }
-@media (min-width: 761px) and (hover: hover) and (pointer: fine) {
-  .filmElsewhere .sectionPeek {
-    display: block;
-    visibility: hidden;
-    position: absolute;
-    bottom: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(52%, 285px);
-    height: auto;
-    box-shadow: 0 4px 20px #1e1e2445;
-    pointer-events: none;
-    z-index: 2;
-  }
-  .filmElsewhere a:hover .sectionPeek,
-  .filmElsewhere:not(:has(a:hover)) a:focus-visible .sectionPeek { visibility: visible; }
-}
-@media (max-width: 760px) {
-  .filmContact:has(.filmElsewhere) {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-  }
-  .filmContact:has(.filmElsewhere) > span { grid-column: 1 / -1; }
-  .filmElsewhere { gap: 4px; }
-}
 
 .d8 .sequence img[width], .d8 .campaign img[width] { height: auto; }
 @media (max-width: 760px) {
