@@ -9,8 +9,11 @@ const sharp = require('sharp');
 
 const SRC = path.join(__dirname, 'images/works');
 const OUT = path.join(__dirname, 'images/thumbs');
-const WIDTH = 900;   // card is ~700px wide; 900 covers retina-ish without bloat
-const QUALITY = 72;
+const defaults = { width: 900, quality: 72 };
+// Preserve the chosen preview size and the small scoreboard type in Blind Side.
+const overrides = {
+  'blind-side.png': { width: 800, quality: 88 },
+};
 
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -22,7 +25,8 @@ fs.mkdirSync(OUT, { recursive: true });
     const out = path.join(OUT, file.replace(/\.(png|jpe?g)$/i, '.webp'));
     if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= fs.statSync(src).mtimeMs) { skipped++; continue; }
     // .rotate() with no args applies EXIF orientation before the flag is stripped
-    await sharp(src).rotate().resize({ width: WIDTH, withoutEnlargement: true }).webp({ quality: QUALITY }).toFile(out);
+    const { width, quality } = overrides[file] || defaults;
+    await sharp(src).rotate().resize({ width, withoutEnlargement: true }).webp({ quality }).toFile(out);
     made++;
   }
   console.log(`Thumbnails: ${made} generated, ${skipped} skipped`);
